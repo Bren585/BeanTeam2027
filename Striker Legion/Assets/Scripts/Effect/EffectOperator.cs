@@ -13,9 +13,9 @@ public class EffectOperator : MonoBehaviour
     private bool isDustPlaying = false;
     //---------------------------------------
 
-    //---Attack_Claw関連の変数--------------
-    [SerializeField] private VisualEffect attackClawParticle;
-    private bool isAttackClawPlaying = false;
+    //---AttackEffect関連の変数--------------
+    [SerializeField] private VisualEffect attackEffect;
+    private bool isAttackEffectPlaying = false;
     //---------------------------------------
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -24,14 +24,14 @@ public class EffectOperator : MonoBehaviour
         characterController = GetComponentInParent<CharacterController>();
         characterBase = GetComponentInParent<CharacterBase>();
         DustParticle_Init();
-        Attack_Claw_Init();
+        AttackEffect_Init();
     }
 
     // Update is called once per frame
     void Update()
     {
         DustParticle_Update();
-        Attack_Claw_Update();
+        AttackEffect_Update();
     }
 
 
@@ -72,31 +72,30 @@ public class EffectOperator : MonoBehaviour
     }
     //↑DustParticle///////////////////////////////////////////////////////////////////////////////////
 
-    //↓Attack_Claw//////////////////////////////////////////////////////////////////////////////////
-    void Attack_Claw_Init()
+    //↓AttackEffect//////////////////////////////////////////////////////////////////////////////////
+    void AttackEffect_Init()
     {
         //攻撃用のパーティクルを取得し、初期化する
-        attackClawParticle = transform.parent.Find("Attack_Claw").GetComponent<VisualEffect>();
-        attackClawParticle.Stop();
-        isAttackClawPlaying = false;
+        attackEffect.Stop();
+        isAttackEffectPlaying = false;
     }
 
-    void Attack_Claw_Update()
+    void AttackEffect_Update()
     {
         if (characterBase.isTacking)
         {
-            if (!isAttackClawPlaying)
+            if (!isAttackEffectPlaying)
             {
-                attackClawParticle.Play();
-                isAttackClawPlaying = true;
+                attackEffect.Play();
+                isAttackEffectPlaying = true;
             }
         }
         else
         {
-            if (isAttackClawPlaying)
+            if (isAttackEffectPlaying)
             {
-                attackClawParticle.Stop();
-                isAttackClawPlaying = false;
+                attackEffect.Stop();
+                isAttackEffectPlaying = false;
             }
         }
     }
