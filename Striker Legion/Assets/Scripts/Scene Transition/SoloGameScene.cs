@@ -1,11 +1,14 @@
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public class SoloGameUIScript : MonoBehaviour
+public class SoloGameScene : MonoBehaviour
 {
-    
+    [SerializeField]
+    PauseMenuScript pause;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -14,7 +17,6 @@ public class SoloGameUIScript : MonoBehaviour
 
     private void OnEnable()
     {
-        
     }
 
     private void OnDisable()
@@ -32,11 +34,13 @@ public class SoloGameUIScript : MonoBehaviour
         }
     }
 
+    // リザルト画面への遷移
     private void ChangeResultScene()
     {
         SceneTransitionManager.instance.LoadScene((int)SceneID.Result);
     }
 
+    // プレイヤー側のスコア加算
     public void AddPlayerScore()
     {
         int randomRange = Random.Range(0, (CharacterSelectManager.instance.selectedCharacters.Length - 1));
@@ -44,6 +48,7 @@ public class SoloGameUIScript : MonoBehaviour
         Debug.Log("Add PlayerScore");
     }
 
+    // エネミー側のスコア加算
     public void AddEnemyScore()
     {
         GameResultManager.instance.AddScore(GameResultManager.ScoreSide.Enemy, "Bear");
