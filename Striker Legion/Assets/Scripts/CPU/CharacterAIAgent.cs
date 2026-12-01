@@ -72,7 +72,6 @@ public class CharacterAIAgent : MonoBehaviour
 	public void IncrementPassCount()
 	{
 		passCount++;
-		//Debug.Log(gameObject.name + "：パス回数" + passCount);
 	}
 
 	public Vector3 BasePosition(PositioningName name) => positioningBase[name];
@@ -89,7 +88,11 @@ public class CharacterAIAgent : MonoBehaviour
 
 	public CharacterTeam OpponentTeam => (Team == CharacterTeam.Player) ? CharacterTeam.Enemy : CharacterTeam.Player;
 
-	//public CharacterTeam Team => (owner.teamNo == (int)CharacterTeam.Player) ? CharacterTeam.Player : CharacterTeam.Enemy;
+	// 横移動の設定
+	public void SetStrafe(bool isStarafe) { owner.SetStrafe(isStarafe); }
+
+	// キーパー判定の切り替え
+	public void SetKeeperActive(bool isActive) { owner.SetKeeperActive(isActive); }
 
 	// パス関数（CharacterBaseから呼び出し）
 	public void Pass() => owner.KickBall();
@@ -119,57 +122,11 @@ public class CharacterAIAgent : MonoBehaviour
 
     protected void Awake()
     {
-#if false
-		playerController = FindAnyObjectByType<PlayerController>();
-		if (playerController == null) throw new System.Exception("PlayerControllerが見つかりません");
-
-		// コンポーネントを取得
-		owner = GetComponent<CharacterBase>();
-        steeringController = GetComponent<SteeringController>();
-		behaviorGraphAgent = GetComponent<BehaviorGraphAgent>();
-		navMeshAgent = GetComponent<NavMeshAgent>();
-
-		// デバッグテキストコンポーネントを追加
-		DebugText = gameObject.AddComponent<DebugText>();
-		characterSensor = gameObject.AddComponent<CharacterSensor>();
-		pitchScore = gameObject.AddComponent<CharacterPitchScore>();
-
-        navMeshAgent.updatePosition = true;
-		navMeshAgent.isStopped = true;
-
-		positioningBase = new Dictionary<PositioningName, Vector3>();
-
-		behaviorGraphAgent.Init();
-#endif
-
-#if false
-		behaviorGraphAgent = GetComponent<BehaviorGraphAgent>();
-		if (behaviorGraphAgent == null) return;
-
-		// 1. 意図しないタイミングでの自動初期化を防ぐため、一時的に無効化
-		behaviorGraphAgent.enabled = false;
-
-		// 2. コードからグラフを代入
-		behaviorGraphAgent.Graph = behaviorGraph;
-
-		Debug.Log("behaviorGraphAgentにグラフを割り振った");
-#endif
 	}
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-		//behaviorGraphAgent.Graph = behaviorGraph;
-
-#if false
-		// 3. グラフ設定後にエージェントを有効化して初期化を走らせる
-		InitBlackBoard();
-		behaviorGraphAgent.Init();
-		DebugBlackBoard();
-		behaviorGraphAgent.enabled = true;
-
-		Debug.Log("BehaviorGraphAgentの初期化");
-#endif
 	}
 
 	void CreateComponent()
@@ -205,7 +162,7 @@ public class CharacterAIAgent : MonoBehaviour
         Role = role;
 		this.positioningBase = positioningBase;
 #if true
-		DebugText.SetDefaultText(owner.name +" " + Role);
+		DebugText.SetDefaultText(owner.name +"\n" + Role);
 		pitchScore.Initialize(role, Team);
 
 		//behaviorGraphAgent.enabled= false;
@@ -282,6 +239,10 @@ public class CharacterAIAgent : MonoBehaviour
 		if (playerController.playerCharacter == owner)
 		{
 			behaviorGraphAgent.enabled = false;
+
+			// 横移動になっている場合があるため
+			owner.SetStrafe(false);
+
 			return;
 		}
 		else if (!behaviorGraphAgent.enabled)
@@ -336,31 +297,8 @@ public class CharacterAIAgent : MonoBehaviour
 		//owner.Move(navMeshAgent.desiredVelocity);
 
 		owner.Move(steeringController.Velocity);
+		//DebugText.SetText("親の速度:"+owner.velocity.magnitude.ToString()+"\nステアリング:"+steeringController.Velocity.magnitude.ToString());
 		//owner.Move(steeringController.Velocity.normalized);
-	}
-
-	void FindAndMoveToPosition()
-	{
-        if (MatchManager.Instance.CurrentBallHolder == null)
-            return;
-        Vector3 p = MatchManager.Instance.CurrentBallHolder.transform.position;
-
-		// 2. NavMesh.SamplePositionで、その地点から最も近い「NavMesh上の歩ける場所」を探す
-		NavMeshHit hit;
-		float maxDistance = 2.0f; // 座標からNavMeshを探す許容距離
-
-		//if (NavMesh.SamplePosition(p, out hit, maxDistance, NavMesh.AllAreas))
-		//{
-		//    Debug.Log("追跡対象がある");
-		//	// 3. 見つかった有効なNavMesh上の座標を目的地に設定
-		//	//navMeshAgent.SetDestination(hit.position);
-		//
-		//    owner.Move((hit.position - transform.position).normalized * 5.0f);
-		//}
-		navMeshAgent.SetDestination(p);
-        //navMeshAgent.velocity
-
-		owner.Move((navMeshAgent.nextPosition - transform.position).normalized * 5.0f);
 	}
 
 	void InitBlackBoard()
@@ -482,35 +420,29 @@ public class CharacterAIAgent : MonoBehaviour
 		rightBoundary = new Vector3(Mathf.Cos(rightAngle), 0f, Mathf.Sin(rightAngle));
 	}
 
+	public void Dive(Vector3 targetPosition)
+	{
+		Vector3 v = targetPosition - transform.position;
+		if (v.sqrMagnitude < 0.001f)
+		{
+			v = transform.forward;
+		}
+
+		Vector3 dir = v.normalized;
+		
+		// キャラに瞬間的に速度を与える
+		owner.AddImpulse(dir, 1.0f, true);
+	}
+
 	private void OnDrawGizmosSelected()
 	{
 		// 3. 目的地の位置に小さな球を描画
 		if (navMeshAgent != null)
 		{
-			Gizmos.color = Color.blue;
+			Gizmos.color = Color.green;
 			Gizmos.DrawSphere(navMeshAgent.steeringTarget, 1f);
-			//Gizmos.color = Color.green;
-			//Gizmos.DrawSphere(navMeshAgent.pathEndPosition, 1f);
-
-			//foreach (Vector3 point in navMeshAgent.path.corners)
-			//{
-			//	Gizmos.color = Color.gray;
-			//	Gizmos.DrawSphere(point, 1f);
-			//}
 		}
 
-		// キャラクターの視界を描画する
-		GetAllowedDirectionRange3D(transform.forward, Mathf.PI / 4.0f, out Vector3 leftBoundary, out Vector3 rightBoundary);
-		Gizmos.color = Color.black;
-		// 描画する長さを調整
-		leftBoundary = leftBoundary.normalized * 10.0f;
-		rightBoundary = rightBoundary.normalized * 10.0f;
-
-		// 本来の座標から少し上を始点にする
-		Vector3 from = transform.position + Vector3.up;
-		// 描画処理
-		Gizmos.DrawLine(from, from + leftBoundary);
-		Gizmos.DrawLine(from, from + rightBoundary);
 
 		//Gizmos.color = Color.floralWhite;
 		//Gizmos.DrawSphere(endTargetPosition, 5.0f);

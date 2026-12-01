@@ -11,6 +11,8 @@ public class GameBall : MonoBehaviour
 
         public Vector3 End => end;
 
+        public Vector3 Direction => start - end;
+
         public float maxHeight;
         public float duration;
         public float t; // タイム
@@ -89,6 +91,8 @@ public class GameBall : MonoBehaviour
 
     [SerializeField] BallHolder owner = null;
 
+    public Vector3 FlightDirection => currentPath.Direction;
+
     public BallHolder GetOwner() { return owner; }
 
     public void SetOwner(BallHolder holder) { owner = holder; }
@@ -125,5 +129,10 @@ public class GameBall : MonoBehaviour
     {
         inFlight = true;
         currentPath = path;
+    }
+
+    public void Catch()
+    {
+        inFlight = false;
     }
 }

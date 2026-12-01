@@ -41,6 +41,8 @@ public class MatchManager : MonoBehaviour
 
 	public Transform BallTransform => gameBall.transform;
 
+	public Vector3 BallFlightDirection => gameBall.FlightDirection;
+
 	public bool IsBallinFlight => gameBall != null && gameBall.inFlight;
 
 	public Transform GetGoal(CharacterTeam team) { return (team == CharacterTeam.Player) ? PlayerGoal : EnemyGoal; }

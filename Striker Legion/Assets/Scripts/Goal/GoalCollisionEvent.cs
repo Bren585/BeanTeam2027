@@ -24,9 +24,19 @@ public class GoalCollisionEvent : MonoBehaviour
 		// 相手のタグで判定する場合
 		if (collider.gameObject.CompareTag("Ball"))
 		{
-            //MatchManager.Instance.GoalEvent(team);
+			//MatchManager.Instance.GoalEvent(team);
 
-			GameResultManager.instance.AddScore(team == CharacterTeam.Player ? GameResultManager.ScoreSide.Enemy : GameResultManager.ScoreSide.Player, name);
+			// ボールの持ち主のタグがキャラクターなら飛ばす
+			if(MatchManager.Instance.CurrentBallHolder != null)
+			{
+				if (MatchManager.Instance.CurrentBallHolder.tag == "Character")
+					return;
+			}
+
+			GameResultManager.ScoreSide scoreSide = team == CharacterTeam.Player ? GameResultManager.ScoreSide.Enemy : GameResultManager.ScoreSide.Player;
+			GameResultManager.instance.AddScore(scoreSide, name);
+
+			Debug.Log("Goal " + scoreSide);
 		}
 	}
 }

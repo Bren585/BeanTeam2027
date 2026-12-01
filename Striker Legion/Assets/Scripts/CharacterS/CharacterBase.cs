@@ -17,6 +17,9 @@ public class CharacterBase : BallHolder
     private CharacterController body;
     private GameObject ball;
     private GameObject tackleHitbox;
+
+    private GameObject keeperHitbox;
+
     private Animator animator;
 
     // 繧ｭ繝｣繝ｩ螳夂ｾｩ *******************************************************************************************
@@ -80,7 +83,9 @@ public class CharacterBase : BallHolder
         ball = transform.Find("Ball").gameObject;
         ball.SetActive(false);
         tackleHitbox = transform.Find("TackleHitbox").gameObject;
+		keeperHitbox = transform.Find("KeeperHitbox").gameObject;
         tackleHitbox.SetActive(false);
+		keeperHitbox.SetActive(false);
 
         animator = GetComponentInChildren<Animator>();
     }
@@ -275,11 +280,29 @@ public class CharacterBase : BallHolder
         _velocity += input * acceleration;
     }
 
-    /// <summary>
-    /// 移動先に向くべきか
-    /// </summary>
-    /// <param name="strafe">trueなら動いている向きに回る、falseなら向かない</param>
-    public void SetStrafe(bool strafe)
+    public void AddImpulse(Vector3 impulse, float mobilityScale = 0f, bool jump = false)
+    {
+        // 任意：機動力を衝撃量にも少し反映させたい場合（0ならそのまま適用）
+        float mobility = body.isGrounded ? info.groundMobility : info.airMobility;
+        float modifier = Mathf.Lerp(1f, Mathf.Pow(2f, mobility - 1f), mobilityScale);
+        float jumpPower = jump ? baseInfo.jumpStrength : 1.0f;
+        Vector3 scaledImpulse = impulse * modifier * jumpPower;
+
+        // ベクトルを上書きする
+        _velocity = scaledImpulse;
+
+        // 瞬間移動した直後は「移動中」扱いにしたい場合
+        if (scaledImpulse.sqrMagnitude > 0.001f)
+        {
+            moving = true;
+        }
+    }
+
+	/// <summary>
+	/// 移動先に向くべきか
+	/// </summary>
+	/// <param name="strafe">trueなら動いている向きに回る、falseなら向かない</param>
+	public void SetStrafe(bool strafe)
     {
         if (flying) strafing = false;
         else        strafing = strafe;
@@ -301,12 +324,20 @@ public class CharacterBase : BallHolder
 
     public void Tackle()
     {
-        if (hasBall || moveLocked) return;
+        if (hasBall || moveLocked || isDown) return;
         if (tackleTimer < baseInfo.tackleCooldown) return;
         tackleTimer = 0;
         tackleHitbox.SetActive(true);
         animator.SetTrigger("Tackle");
     }
+
+    public void SetKeeperActive(bool isActive)
+    {
+        // キーパー用ヒットボックスを有効化
+        keeperHitbox.SetActive(isActive);
+	}
+
+
 
     bool BallHandlingFail()
     {
@@ -517,20 +548,26 @@ public class CharacterBase : BallHolder
 
                 // シュートの軌道を渡す
                 gameBall.Kick(shootFlight);
-				// シュートがブロックされないかどうか
-				if (IsSuccessShoot(shootFlight.End, out CharacterBase blockCharacter))
+
+#if false
+                // シュートがブロックされないかどうか
+                if (IsSuccessShoot(shootFlight.End, out CharacterBase blockCharacter))
                 {
                     // シュート成功
                     gameBall.SetOwner(goalCandidate);
-                }
+				}
                 else
                 {
                     // ブロックされた
 					gameBall.SetOwner(blockCharacter);
 
-                    CharacterEventChannel.RaiseShootEnd();
 				}
+#else
+                gameBall.SetOwner(goalCandidate);
 
+#endif
+
+                CharacterEventChannel.RaiseShootEnd();
                 //gameBall.Kick(new GameBall.flight(this, goalCandidate, 0, 20));
                 //gameBall.SetOwner(goalCandidate);
                 break;
