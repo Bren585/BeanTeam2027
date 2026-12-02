@@ -26,5 +26,8 @@ public class SpawnerLinkage : MonoBehaviour
 
         character.transform.position = transform.position;
         character.transform.rotation = transform.rotation;
+
+		// キャラクターのリスポーン処理を呼び出す
+		character.Respawn();
     }
 }

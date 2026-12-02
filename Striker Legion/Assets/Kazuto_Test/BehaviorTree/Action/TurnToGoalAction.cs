@@ -19,12 +19,15 @@ public partial class TurnToGoalAction : ActionBase
 		// 対象のゴールの座標
 		targetGoalPos = MatchManager.Instance.GetGoal(characterAIAgent.OpponentTeam).position;
 
+        characterAIAgent.SetStrafe(true);
+
         return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
-		GameObject.transform.rotation = Quaternion.LookRotation((GameObject.transform.position - targetGoalPos).normalized, Vector3.up);
+		GameObject.transform.rotation = Quaternion.LookRotation((targetGoalPos - GameObject.transform.position).normalized, Vector3.up);
+		//GameObject.transform.rotation = Quaternion.LookRotation((GameObject.transform.position - targetGoalPos).normalized, Vector3.up);
         
 		//return Status.Running;
 
@@ -33,6 +36,7 @@ public partial class TurnToGoalAction : ActionBase
 
     protected override void OnEnd()
     {
+        characterAIAgent.SetStrafe(false);
     }
 }
 

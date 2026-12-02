@@ -91,8 +91,9 @@ public class CharacterAIAgent : MonoBehaviour
 	// 横移動の設定
 	public void SetStrafe(bool isStarafe) { owner.SetStrafe(isStarafe); }
 
-	// キーパー判定の切り替え
-	public void SetKeeperActive(bool isActive) { owner.SetKeeperActive(isActive); }
+
+	// キーパーの飛び込み処理
+	public void KeeperDive(Vector3 targetPosition) => owner.KeeperDive(targetPosition);
 
 	// パス関数（CharacterBaseから呼び出し）
 	public void Pass() => owner.KickBall();
@@ -418,20 +419,6 @@ public class CharacterAIAgent : MonoBehaviour
 		// 角度からXZ平面上の単位ベクトルを復元（Y成分は 0）
 		leftBoundary = new Vector3(Mathf.Cos(leftAngle), 0f, Mathf.Sin(leftAngle));
 		rightBoundary = new Vector3(Mathf.Cos(rightAngle), 0f, Mathf.Sin(rightAngle));
-	}
-
-	public void Dive(Vector3 targetPosition)
-	{
-		Vector3 v = targetPosition - transform.position;
-		if (v.sqrMagnitude < 0.001f)
-		{
-			v = transform.forward;
-		}
-
-		Vector3 dir = v.normalized;
-		
-		// キャラに瞬間的に速度を与える
-		owner.AddImpulse(dir, 1.0f, true);
 	}
 
 	private void OnDrawGizmosSelected()

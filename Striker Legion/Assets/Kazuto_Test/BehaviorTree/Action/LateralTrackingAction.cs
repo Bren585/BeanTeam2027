@@ -35,8 +35,9 @@ public partial class LateralTrackingAction : ActionBase
 
         characterAIAgent.DebugText.SetText("スペースを空けないように防衛");
 
-        // 横移動をする
-        //characterAIAgent.SetStrafe(true);
+		isStrafe = false;
+		// 横移動をする
+		//characterAIAgent.SetStrafe(true);
 
 		return Status.Running;
     }
@@ -53,18 +54,19 @@ public partial class LateralTrackingAction : ActionBase
 		Vector3 targetPosition = CalculateContainTargetPositionAndRotation();
 
 		characterAIAgent.SetTargetPosition(targetPosition);
-		if(isStrafe != IsStrafe(targetPosition))
+		bool currentIsStrafe = IsStrafe(targetPosition);
+		if (isStrafe != currentIsStrafe)
 		{
-			isStrafe = !isStrafe;
-			characterAIAgent.SetStrafe(isStrafe);
+			isStrafe = currentIsStrafe;
+			characterAIAgent.SetStrafe(currentIsStrafe);
 		}
-		//characterAIAgent.SetTargetPosition(CalculateContainTargetPosition());
-
-		// 横移動の場合、方向転換を行う
-		if(isStrafe)
+		if (isStrafe)
+		{
 			// 方向転換
 			GameObject.transform.rotation = RotateTowardsHorizontal(targetCharacter.transform.position);
+		}
 
+		// 横移動の場合、方向転換を行う
 		timer += Time.deltaTime;
 
         if (!characterAIAgent.SteeringController.IsMove)

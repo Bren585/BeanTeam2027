@@ -39,7 +39,10 @@ public class KeeperCollider : MonoBehaviour
 
 		// 自身の親をボールの持ち主として設定
 		ball.SetOwner(parentCharacterBase);
-		//ball.Kick(new GameBall.flight());
+		// ボールが飛んでいる状態から変更
 		ball.Catch();
+
+		// キーパーがボールをキャッチしたことをCharacterBaseに通知
+		parentCharacterBase.KeeperCatch();
 	}
 }

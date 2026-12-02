@@ -20,8 +20,7 @@ public partial class DiveToShootAction : ActionBase
 			return Status.Failure;
 
 		// 移動目標設定
-		//characterAIAgent.SetTargetPosition(DiveTargetPosition(MatchManager.Instance.BallFlightDirection));
-		characterAIAgent.Dive(DiveTargetPosition(MatchManager.Instance.BallFlightDirection));
+		characterAIAgent.KeeperDive(DiveTargetPosition(MatchManager.Instance.BallFlightDirection));
 
 		characterAIAgent.SetStrafe(true);
 		// 移動開始処理
@@ -31,7 +30,6 @@ public partial class DiveToShootAction : ActionBase
 
 		Debug.Log(GameObject.name + "飛び込み");
 
-		characterAIAgent.SetKeeperActive(true);
 
 		return Status.Running;
     }
@@ -50,7 +48,6 @@ public partial class DiveToShootAction : ActionBase
     protected override void OnEnd()
     {
 		characterAIAgent.SetStrafe(false);
-		characterAIAgent.SetKeeperActive(false);
 	}
 
 	Vector3 DiveTargetPosition(Vector3 flightBallDirection)

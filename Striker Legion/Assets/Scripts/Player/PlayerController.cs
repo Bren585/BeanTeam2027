@@ -147,7 +147,7 @@ public class PlayerController : MonoBehaviour
             CharacterBase possesionTarget = playerCharacter.PassTarget();
             if (possesionTarget == null)
             {
-                possesionTarget = GetClosestPossessableCharacter();
+				possesionTarget = GetClosestPossessableCharacter();
             }
             PossessCharacter(possesionTarget);
         }
@@ -157,7 +157,17 @@ public class PlayerController : MonoBehaviour
     {
         if (playerCharacter == null) { PossessCharacter(GetClosestPossessableCharacter()); }
         playerCharacter.Tackle();
-    }
+
+		// 試しにキーパーのダイブ処理を追加
+		//KeeperDive(moveInput);
+	}
+
+    void KeeperDive(Vector2 input)
+    {
+        Vector3 targetPosition = playerCharacter.transform.position + new Vector3(input.x, input.y, 0.0f) * 5.0f;
+
+		playerCharacter.KeeperDive(targetPosition);
+	}
 
     public void OnStrafe(InputValue input)
     {

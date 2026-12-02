@@ -20,20 +20,21 @@ public partial class RunForwardAction : ActionBase
 		if (base.OnStart() == Status.Failure)
 			return Status.Failure;
 		// 移動処理を開始
-		characterAIAgent.SteeringController.StartMove(SteeringMode.Avoid);
+		characterAIAgent.SteeringController.StartMove(SteeringMode.Seek);
 
         timer = 0.0f;
 
 		characterAIAgent.DebugText.SetText("前に走る");
 
 		// 敵のゴール座標を取得
-		opponentTeam = CharacterTeam.Player == characterAIAgent.Team ? CharacterTeam.Enemy : CharacterTeam.Player;
-        goalPosition = MatchManager.Instance.GetGoalPosition(characterAIAgent.Team);
+		//opponentTeam = CharacterTeam.Player == characterAIAgent.Team ? CharacterTeam.Enemy : CharacterTeam.Player;
+        goalPosition = MatchManager.Instance.GetGoalPosition(characterAIAgent.OpponentTeam);
 
 
         // ゴールまでのベクトル
         Vector3 Direction = goalPosition - GameObject.transform.position;
-		characterAIAgent.SetTargetPosition(characterAIAgent.BasePosition(PositioningName.Offense));
+		characterAIAgent.SetTargetPosition(GameObject.transform.position + Direction.normalized * 5.0f);
+		//characterAIAgent.SetTargetPosition(characterAIAgent.BasePosition(PositioningName.Offense));
 	
 		return Status.Running;
     }
