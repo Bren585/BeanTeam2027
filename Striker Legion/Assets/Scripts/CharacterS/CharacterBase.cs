@@ -204,6 +204,8 @@ public class CharacterBase : BallHolder
 
     void UpdateMovement()
     {
+        if(isDown) { return; }
+
         if (flying) // 飛んでる
         {
         }
@@ -360,26 +362,24 @@ public class CharacterBase : BallHolder
 	}
 
     // リスポーン処理
-	public void Respawn()
-	{
-		// キャラの速力をリセット
-		_velocity = Vector3.zero;
+    public void Respawn()
+    {
+        // キャラの速力をリセット
+        _velocity = Vector3.zero;
 
-        if(downTimer > 0)
-		{
-			// ダウン状態なら、ダウン状態を解除する
-			downTimer = 0;
-			animator.SetTrigger("Recover");
-		}
 
-		isShooting = false;
-		moveLocked = false;
+        // ダウン状態なら、ダウン状態を解除する
+        downTimer = 0;
+        animator.SetTrigger("Recover");
 
-		// リスポーン後のフレーム数を設定
-		respawntWarpFrame = 2;
+        isShooting = false;
+        moveLocked = false;
 
-		Debug.Log(name + ":リスポーン処理");
-	}
+        // リスポーン後のフレーム数を設定
+        respawntWarpFrame = 2;
+
+        Debug.Log(name + ":リスポーン処理");
+    }
 
 	/// <summary>
 	/// 移動先に向くべきか
@@ -449,8 +449,11 @@ public class CharacterBase : BallHolder
 
                 // ダウン
                 downTimer = baseInfo.maxDownTime * (1 - info.constition);
+
                 animator.SetTrigger("Down");
-            }
+
+                //Debug.Log(name + ":タックルされてボールを奪われました。ダウン時間:" + downTimer + "マックスダウン時間:" + baseInfo.maxDownTime + "復帰力:" + info.constition);
+			}
         }
         //HACK: if文が長すぎる
         //else if (other.gameObject.tag == "Goal" && other.transform.Find("ShootCamOrigin").Find("AimMarker").GetComponent<AimMarkerController>().team != this.team && hasBall == true)

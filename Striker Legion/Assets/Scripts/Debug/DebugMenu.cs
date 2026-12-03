@@ -1,54 +1,107 @@
+using System.Collections.Generic;
 using UnityEngine;
+
+public interface IDebugGuiSection
+{
+	string Title { get; }
+	void DrawSectionContent();
+}
 
 public class DebugMenu : MonoBehaviour
 {
-	//private Rect windowRect = new Rect(0, 0, 220, 200);
-	private Rect windowRect = new Rect(0, 0, 250, 200);
-	private Rect ScrollRect = new Rect(10, 0, 250, 250);
+	public static DebugMenu Instance { get; private set; }
 
-	private Vector2 scrollPosition = Vector2.zero;
-	void OnGUI()
+
+	[SerializeField, InspectorName("初期位置")] private Vector2 startPos = new Vector2(16, 16);
+	[SerializeField, InspectorName("大きさの係数")] private float sizeFactor = 1.0f;
+	[SerializeField, InspectorName("広さ")] private float width = 240f;
+	[SerializeField, InspectorName("間隔")] private float spacing = 12f;
+	[SerializeField, InspectorName("デフォルトの高さ")] private float defaultSectionHeight = 160f;
+
+	private readonly List<IDebugGuiSection> sections = new List<IDebugGuiSection>();
+	private readonly Dictionary<IDebugGuiSection, float> measuredHeights = new Dictionary<IDebugGuiSection, float>();
+
+	private void Awake()
 	{
-		if (!Application.isPlaying) return;
-		//scrollPosition = GUI.BeginScrollView(ScrollRect, scrollPosition, windowRect);
-		//GUI.BeginGroup(windowRect);
-		windowRect = GUI.Window(0, windowRect, DrawDebugWindow, "Debug Menu");
-		//GUI.EndGroup();
-	}
-
-	void DrawDebugWindow(int windowID)
-	{
-		// スクロールバーの表示
-		//scrollPosition = GUILayout.BeginScrollView(scrollPosition, );
-		//scrollPosition = GUI.BeginScrollView(ScrollRect, scrollPosition, windowRect);
-		//scrollPosition = GUI.BeginScrollView(ScrollRect, scrollPosition, windowRect);
-
-		scrollPosition = GUILayout.BeginScrollView(
-			scrollPosition
-		);
-
-		// マッチリセット
-		if (GUILayout.Button("Match Restart"))
+		if (Instance != null && Instance != this)
 		{
-			// MatchManager経由でリセットを実行
-			if (MatchManager.Instance != null)
-			{
-				MatchManager.Instance.GoalEvent(CharacterTeam.Player);
-			}
-			else
-			{
-				Debug.LogWarning("MatchManagerが見つかりません");
-			}
+			Destroy(gameObject);
+			return;
 		}
 
-		// マッチマネージャからデバッグ呼び出し 
-		MatchManager.Instance.DebugGUI();
-
-		//GUILayout.HorizontalSlider()
-
-
-		GUI.DragWindow(new Rect(0, 0, 10000, 20));
-		GUILayout.EndScrollView();
-		//GUI.EndScrollView();
+		Instance = this;
 	}
+
+	private void OnDestroy()
+	{
+		if (Instance == this)
+		{
+			Instance = null;
+		}
+	}
+
+	public static void RegisterSection(IDebugGuiSection section)
+	{
+		if (section == null) return;
+
+		var layout = GetOrFindInstance();
+		if (layout != null && !layout.sections.Contains(section))
+		{
+			layout.sections.Add(section);
+		}
+	}
+
+	public static void UnregisterSection(IDebugGuiSection section)
+	{
+		if (section == null) return;
+
+		if (Instance != null)
+		{
+			Instance.sections.Remove(section);
+			Instance.measuredHeights.Remove(section);
+		}
+	}
+
+	private static DebugMenu GetOrFindInstance()
+	{
+		if (Instance != null) return Instance;
+
+		Instance = FindAnyObjectByType<DebugMenu>();
+		return Instance;
+	}
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+	private void OnGUI()
+	{
+		float currentY = startPos.y;
+
+		foreach (var section in sections)
+		{
+			if (section == null) continue;
+
+			float areaHeight = measuredHeights.TryGetValue(section, out float h) && h > 0f
+				? h
+				: defaultSectionHeight;
+
+			Rect areaRect = new Rect(startPos.x, currentY, width, areaHeight);
+			GUILayout.BeginArea(areaRect, section.Title, GUI.skin.window);
+
+			// ウィンドウタイトル分＋上下余白を含めた中身を計測
+			Rect contentStart = GUILayoutUtility.GetRect(0, 0, GUILayout.ExpandWidth(true));
+			section.DrawSectionContent();
+			Rect contentEnd = GUILayoutUtility.GetRect(0, 0, GUILayout.ExpandWidth(true));
+
+			if (Event.current.type == EventType.Repaint)
+			{
+				float innerHeight = contentEnd.yMax - contentStart.yMin;
+				// ウィンドウ枠の上部余白・下部パディング分を加算
+				measuredHeights[section] = Mathf.Max(40f, innerHeight + 36f);
+			}
+
+			GUILayout.EndArea();
+
+			currentY += areaHeight + spacing;
+		}
+	}
+#endif
 }

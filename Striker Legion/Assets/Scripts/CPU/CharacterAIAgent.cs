@@ -121,7 +121,21 @@ public class CharacterAIAgent : MonoBehaviour
 		//endTargetPosition = p;
 	}
 
-    protected void Awake()
+	public void SetBehaviorGraphValue(string variableName, object value)
+	{
+		behaviorGraphAgent.SetVariableValue(variableName, value);
+	}
+
+	public object GetBehaviorGraphValue(string variableName)
+	{
+		if (behaviorGraphAgent.GetVariable(variableName, out BlackboardVariable v))
+			return v.ObjectValue;
+		else
+			return null;
+	}
+
+
+	protected void Awake()
     {
 	}
 

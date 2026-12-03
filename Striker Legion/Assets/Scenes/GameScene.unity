@@ -3579,6 +3579,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b9c023b9d644b4d45a01ea5fd1a4b14f, type: 3}
   m_PrefabInstance: {fileID: 373033879}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &374420377
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 374420378}
+  - component: {fileID: 374420379}
+  m_Layer: 0
+  m_Name: DebugMenu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &374420378
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 374420377}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 67.37056, y: -93.371, z: -26.77337}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &374420379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 374420377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4789496e9ab503648a8f490fab049d9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DebugMenu
+  startPos: {x: 16, y: 16}
+  width: 240
+  spacing: 12
 --- !u!1001 &375045157
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14713,6 +14760,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1483162729}
   - component: {fileID: 1483162730}
+  - component: {fileID: 1483162731}
   m_Layer: 0
   m_Name: PlayerTeam
   m_TagString: Untagged
@@ -14757,6 +14805,18 @@ MonoBehaviour:
   - key: 3
     value: {fileID: 2080370178}
   teamType: 0
+--- !u!114 &1483162731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1483162728}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b650710dd2c12845acef7c178431703, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TeamManagerDebugSection
 --- !u!1001 &1483916992
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18063,6 +18123,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1821955460}
   - component: {fileID: 1821955459}
+  - component: {fileID: 1821955461}
   m_Layer: 0
   m_Name: EnemyTeam
   m_TagString: Untagged
@@ -18107,6 +18168,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1821955461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1821955458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b650710dd2c12845acef7c178431703, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TeamManagerDebugSection
 --- !u!1001 &1826496468
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21761,6 +21834,7 @@ PrefabInstance:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 374420378}
   - {fileID: 715114668}
   - {fileID: 1568858280}
   - {fileID: 2053554271}

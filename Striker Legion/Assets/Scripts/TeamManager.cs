@@ -158,4 +158,24 @@ public class TeamManager : MonoBehaviour
 		//}
 
 	}
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+	public void DebugSection(GUIStyle style = null)
+	{
+		//GUILayout.BeginArea(new Rect(16, 16, 220, 200), gameObject.name + "Debug", GUI.skin.window);
+
+		foreach (CharacterBase child in teamObjects)
+		{
+			CharacterAIAgent agent = child.GetComponent<CharacterAIAgent>();
+			bool isDebugStop = agent.GetBehaviorGraphValue("Debug Stop") as bool? ?? false;
+
+			if (GUILayout.Button(child.name + ":Debug Stop", style))
+			{
+				agent.SetBehaviorGraphValue("Debug Stop", !isDebugStop);
+			}
+		}
+
+		//GUILayout.EndArea();
+	}
+#endif
 }
