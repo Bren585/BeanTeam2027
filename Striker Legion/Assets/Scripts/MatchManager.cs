@@ -45,6 +45,9 @@ public class MatchManager : MonoBehaviour
 
 	public bool IsBallinFlight => gameBall != null && gameBall.inFlight;
 
+	// ピッチの中心座標を返す
+	public Vector3 PitchCenter => pitchEvaluator.GridCenter;
+
 	public Transform GetGoal(CharacterTeam team) { return (team == CharacterTeam.Player) ? PlayerGoal : EnemyGoal; }
 
 	private void Awake()
@@ -225,6 +228,8 @@ public class MatchManager : MonoBehaviour
 
 		// エネルギーを与える
 		SkillBar.instance.GainForShoot(team);
+
+		gameBall.Catch();
 
 		// キャラクターの座標などをリセットする
 		ResetForKickoff(team == CharacterTeam.Player ? CharacterTeam.Enemy : CharacterTeam.Player);

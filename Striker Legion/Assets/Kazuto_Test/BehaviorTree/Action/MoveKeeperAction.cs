@@ -50,6 +50,11 @@ public partial class MoveKeeperAction : ActionBase
 		if (!characterAIAgent.SteeringController.IsMove)
 			return Status.Success;
 
+		// ボール保持者がシュート状態に入っていたら失敗で終了する
+		if (MatchManager.Instance.CurrentBallHolder != null)
+			if (MatchManager.Instance.CurrentBallHolder.isShooting)
+				return Status.Failure;
+			
 		// 移動目標を更新
 		characterAIAgent.SetTargetPosition(CalculateTargetPosition(MatchManager.Instance.BallTransform.position, GameObject.transform.position));
 

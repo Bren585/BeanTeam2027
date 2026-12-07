@@ -19,11 +19,14 @@ public partial class WaitShootingAction : ActionBase
 
         // ボール保持者がシュート状態に入っていなかったら失敗
         if (!MatchManager.Instance.CurrentBallHolder.isShooting)
+        {
             return Status.Failure;
-
+        }
         characterAIAgent.DebugText.SetText("シュート待機中");
 
 		characterAIAgent.SetStrafe(true);
+
+        Debug.Log(GameObject.name + ": WaitShootingAction started. CurrentBallHolder is " + MatchManager.Instance.CurrentBallHolder.name);
 
 		return Status.Running;
     }

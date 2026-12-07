@@ -29,6 +29,8 @@ public partial class MfUtilityShootCondition : Condition
         if (Forward.isDown)
             return true;
 
+        if (!Midfielder.Value.IsShootable)
+            return false;
         // ゴールの座標
         Vector3 GoalPosition = MatchManager.Instance.GetGoalPosition(Midfielder.Value.Team);
 

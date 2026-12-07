@@ -91,10 +91,12 @@ public class CharacterAIAgent : MonoBehaviour
 	// 横移動の設定
 	public void SetStrafe(bool isStarafe) { owner.SetStrafe(isStarafe); }
 
-
+	private Vector3 debugPosition = Vector3.zero;
 	// キーパーの飛び込み処理
-	public void KeeperDive(Vector3 targetPosition) => owner.KeeperDive(targetPosition);
-
+	public void KeeperDive(Vector3 targetPosition)
+	{
+		owner.KeeperDive(targetPosition); debugPosition = targetPosition;
+	}
 	// パス関数（CharacterBaseから呼び出し）
 	public void Pass() => owner.KickBall();
 
@@ -444,7 +446,11 @@ public class CharacterAIAgent : MonoBehaviour
 			Gizmos.DrawSphere(navMeshAgent.steeringTarget, 1f);
 		}
 
-
+		if(debugPosition != Vector3.zero)
+		{
+			Gizmos.color = Color.red;
+			Gizmos.DrawSphere(debugPosition, 0.5f);
+		}
 		//Gizmos.color = Color.floralWhite;
 		//Gizmos.DrawSphere(endTargetPosition, 5.0f);
 
