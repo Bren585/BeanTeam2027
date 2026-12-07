@@ -2,7 +2,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class EffectOperator : MonoBehaviour
+public class CharacterEffectOperator : MonoBehaviour
 {
     CharacterController characterController = null;
     CharacterBase characterBase = null;
