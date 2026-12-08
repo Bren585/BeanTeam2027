@@ -115,6 +115,7 @@ public class GameBall : MonoBehaviour
                 toTarget *= (speedTimme / distance);
             }
             transform.position += toTarget;
+            Debug.Log("Ball catching up to owner");
         }
     }
 

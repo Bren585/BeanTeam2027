@@ -3,41 +3,68 @@ using UnityEngine.VFX;
 
 public class BallEffectOperator : MonoBehaviour
 {
+    GameBall gameBall;
 
-    [SerializeField] VisualEffect goalEffect;
-    bool isGoalEffectPlaying = false;
-    [SerializeField]private OnGoal onGoal;
+    // --- GoalEffect -----------------
+    [SerializeField] private VisualEffect goalEffect;
+    [SerializeField] private OnGoal onGoal;
+    //----------------------------------
+
+    // --- ShootEffect -----------------
+    [SerializeField] VisualEffect flyingBallEffect;
+    bool isShootEffectPlaying = false;
+    //----------------------------------
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        goalEffect_Init();
+        gameBall = transform.GetComponent<GameBall>();
+        GoalEffect_Init();
+        ShootEffect_Init();
     }
 
     // Update is called once per frame
     void Update()
     {
-        goalEffect_Update();
+        ShootEffect_Update();
     }
 
 
-    private void goalEffect_Init()
+    private void GoalEffect_Init()
     {
+        if(goalEffect == null)//nullチェック
+            return;
         goalEffect.Stop();
-        isGoalEffectPlaying = false;
 
         onGoal.Event += OnGoalReceived;
     }
 
-    private void goalEffect_Update()
-    {
-     }
-
+    //ゴール時のイベントに登録するための関数
     private void OnGoalReceived()
     {
-         if (!isGoalEffectPlaying)
+        if(goalEffect == null)//nullチェック
+            return;
+
+        goalEffect.Play();
+    }
+
+    private void ShootEffect_Init()
+    {
+        flyingBallEffect.Stop();
+        isShootEffectPlaying = false;
+    }
+
+    private void ShootEffect_Update()
+    {
+        if(gameBall.inFlight && !isShootEffectPlaying)
         {
-            goalEffect.Play();
+            flyingBallEffect.Play();
+            isShootEffectPlaying = true;
+        }
+        else if(!gameBall.inFlight && isShootEffectPlaying)
+        {
+            flyingBallEffect.Stop();
+            isShootEffectPlaying = false;
         }
     }
 }
