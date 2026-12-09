@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 public class GoalPostEfffect : MonoBehaviour
 {
-    [SerializeField] ParticleSystem goalEffect;
+    [SerializeField] VisualEffect goalEffect;
     [SerializeField] OnGoal onGoal; 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
