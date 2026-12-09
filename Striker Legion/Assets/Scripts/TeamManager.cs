@@ -159,7 +159,7 @@ public class TeamManager : MonoBehaviour
 
 	}
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG
 	public void DebugSection(GUIStyle style = null)
 	{
 		//GUILayout.BeginArea(new Rect(16, 16, 220, 200), gameObject.name + "Debug", GUI.skin.window);

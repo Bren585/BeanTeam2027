@@ -88,7 +88,9 @@ public class CharacterBase : BallHolder
 
     // ワープ後のフレーム数
     int respawntWarpFrame = 0;
-	
+
+    bool isParticleEmission = true;
+
 
 	// 関数 *******************************************************************************************
 
@@ -108,8 +110,6 @@ public class CharacterBase : BallHolder
     void Start()
     {
         tackleTimer = baseInfo.tackleCooldown;
-
-       
 	}
 
 	void Update()
@@ -137,11 +137,10 @@ public class CharacterBase : BallHolder
 
         UpdateMovement();
 
-        if(respawntWarpFrame > 0)
-        {
-            respawntWarpFrame--;
-        }
-    }
+		// リスポーンのフレーム数を更新
+		UpdateRespawn();
+
+	}
 
     private void OnEnable()
     {
@@ -157,6 +156,27 @@ public class CharacterBase : BallHolder
 
     public void OnShootEventEnter() { Debug.Log(gameObject.name + "ShootEnter");  moveLocked = true; }
     public void OnShootEventExit()  { Debug.Log(gameObject.name + "ShootExit");   moveLocked = false; }
+
+    void UpdateRespawn()
+    {
+        if (respawntWarpFrame <= 0)
+            return;
+
+        respawntWarpFrame--;
+
+        if (respawntWarpFrame > 0)
+            return;
+
+        // ---------- リスポーンで一時的に無効化していた内容の変更 ----------------------
+
+        // パーティクルのエミッションを有効化する
+        foreach (ParticleSystem ps in gameObject.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            ParticleSystem.EmissionModule emission = default;
+            emission = ps.emission;
+            emission.enabled = true;
+        }
+    }
 
     void UpdatePassTarget()
     {
@@ -382,7 +402,16 @@ public class CharacterBase : BallHolder
         // リスポーン後のフレーム数を設定
         respawntWarpFrame = 2;
 
-        Debug.Log(name + ":リスポーン処理");
+		// パーティクルのエミッションを無効化する
+		foreach (ParticleSystem ps in gameObject.GetComponentsInChildren<ParticleSystem>(true))
+		{
+		    ParticleSystem.EmissionModule emission = default;
+			emission = ps.emission;
+            emission.enabled = false;
+            ps.Clear();
+		}
+
+		Debug.Log(name + ":リスポーン処理");
     }
 
 	/// <summary>

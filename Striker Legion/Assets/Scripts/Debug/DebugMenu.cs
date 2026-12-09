@@ -13,8 +13,8 @@ public class DebugMenu : MonoBehaviour
 
 
 	[SerializeField, InspectorName("初期位置")] private Vector2 startPos = new Vector2(16, 16);
-	[SerializeField, InspectorName("大きさの係数")] private float sizeFactor = 1.0f;
-	[SerializeField, InspectorName("広さ")] private float width = 240f;
+	[SerializeField, InspectorName("高さの係数"), Min(0.1f)] private float sizeFactor = 1.0f;
+	[SerializeField, InspectorName("広さ")] private float width = 360f;
 	[SerializeField, InspectorName("間隔")] private float spacing = 12f;
 	[SerializeField, InspectorName("デフォルトの高さ")] private float defaultSectionHeight = 160f;
 
@@ -70,7 +70,7 @@ public class DebugMenu : MonoBehaviour
 		return Instance;
 	}
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG
 	private void OnGUI()
 	{
 		float currentY = startPos.y;
@@ -83,6 +83,7 @@ public class DebugMenu : MonoBehaviour
 				? h
 				: defaultSectionHeight;
 
+			areaHeight *= sizeFactor;
 			Rect areaRect = new Rect(startPos.x, currentY, width, areaHeight);
 			GUILayout.BeginArea(areaRect, section.Title, GUI.skin.window);
 
