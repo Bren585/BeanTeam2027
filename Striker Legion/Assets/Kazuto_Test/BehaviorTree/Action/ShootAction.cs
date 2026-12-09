@@ -17,12 +17,12 @@ public partial class ShootAction : ActionBase
         if (characterAIAgent.IsShootable)
         {
             characterAIAgent.DebugText.SetText("シュートする");
-            Debug.Log(GameObject.name + ": シュートする");
+            
         }
         else
         {
             characterAIAgent.DebugText.SetText("シュート不可");
-            Debug.Log(GameObject.name + ": シュート不可");
+            
         }
 
 

@@ -9,7 +9,6 @@ public partial class EnableShootCondition : Condition
 	[SerializeReference] public BlackboardVariable<CharacterAIAgent> CharacterAiAgent;
 	public override bool IsTrue()
     {
-        Debug.Log(GameObject.name + ":EnableShootCondition is" + CharacterAiAgent.Value.IsShootable);
 		return CharacterAiAgent.Value.IsShootable;
     }
 

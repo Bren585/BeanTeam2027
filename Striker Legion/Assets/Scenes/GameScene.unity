@@ -3624,8 +3624,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DebugMenu
   startPos: {x: 16, y: 16}
+  sizeFactor: 1
   width: 240
   spacing: 12
+  defaultSectionHeight: 160
 --- !u!1001 &375045157
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16301,6 +16303,50 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: be693e9f56a6f3e488d8c7f241c1fa9d, type: 3}
   m_PrefabInstance: {fileID: 1603820929}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1603872752
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1603872753}
+  - component: {fileID: 1603872754}
+  m_Layer: 0
+  m_Name: SlowMotionController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1603872753
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1603872752}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1603872754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1603872752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21bbbd8788f394848afa0b4fd43202cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlowMotionController
 --- !u!1001 &1610382350
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21836,6 +21882,7 @@ SceneRoots:
   m_Roots:
   - {fileID: 374420378}
   - {fileID: 715114668}
+  - {fileID: 1603872753}
   - {fileID: 1568858280}
   - {fileID: 2053554271}
   - {fileID: 199689467}

@@ -154,8 +154,8 @@ public class CharacterBase : BallHolder
         CharacterEventChannel.ShootEnded -= OnShootEventExit;
     }
 
-    public void OnShootEventEnter() { Debug.Log("ShootEnter");  moveLocked = true; }
-    public void OnShootEventExit()  { Debug.Log("ShootExit");   moveLocked = false; }
+    public void OnShootEventEnter() { Debug.Log(gameObject.name + "ShootEnter");  moveLocked = true; }
+    public void OnShootEventExit()  { Debug.Log(gameObject.name + "ShootExit");   moveLocked = false; }
 
     void UpdatePassTarget()
     {
@@ -443,6 +443,7 @@ public class CharacterBase : BallHolder
                 gameBall.Kick(new GameBall.flight(this, opponent, 0, 20));
                 gameBall.SetOwner(opponent);
                 opponent.lockMove();
+                Debug.Log(opponent.name + ":MoveLocked because of tackle");
                 LoseBall();
                 ClearPassTarget();
                 SkillBar.instance.GainForTackle(opponent.team);
@@ -450,7 +451,8 @@ public class CharacterBase : BallHolder
                 // ダウン
                 downTimer = baseInfo.maxDownTime * (1 - info.constition);
 
-                animator.SetTrigger("Down");
+                if(downTimer > 0.0f)
+                    animator.SetTrigger("Down");
 
                 //Debug.Log(name + ":タックルされてボールを奪われました。ダウン時間:" + downTimer + "マックスダウン時間:" + baseInfo.maxDownTime + "復帰力:" + info.constition);
 			}
@@ -497,6 +499,12 @@ public class CharacterBase : BallHolder
 
 		if (!isShooting &&other.gameObject.tag == "Goal" && other.transform.Find("ShootCamOrigin").Find("AimMarker").GetComponent<AimMarkerController>().team != this.team && hasBall == true)
 		{
+			// ボールが飛んでいる場合はシュート判定を無効化する
+			if (MatchManager.Instance.IsBallinFlight)
+			{
+				return;
+			}
+
 			// Enter Shooting Mode
 			//
 			// Shooting Mode is a separate script
@@ -519,10 +527,11 @@ public class CharacterBase : BallHolder
 			// プレイヤーがディフェンダーの場合、狙いが正確であればスピードとブロックにボーナスが加算される
 			// 
 
-            Debug.Log(name + ":シュート開始" + other.gameObject.name + "座標:" + transform.position);
+			Debug.Log(name + ":シュート開始" + other.gameObject.name + "座標:" + transform.position);
 			CharacterEventChannel.RaiseShootBegin();
 			isShooting = true;
 			_velocity = Vector3.zero;
+            SlowMotionController.Instance.StartSustainedSlow();
 		}
 	}
 
@@ -650,6 +659,9 @@ public class CharacterBase : BallHolder
             //GameResultManager.instance.AddScore(team == CharacterTeam.Player ? GameResultManager.ScoreSide.Player : GameResultManager.ScoreSide.Enemy, name);
             GameResultManager.instance.SetShooterName(name);
 
+            // スローモーションを終了する
+            SlowMotionController.Instance.StopSustainedSlow();
+
 			return;
         }
 
@@ -682,6 +694,7 @@ public class CharacterBase : BallHolder
         gameBall.Kick(new GameBall.flight(this, target, 1.5f, 20));
         gameBall.SetOwner(target);
         target.lockMove();
+        Debug.Log(target.name + ":MoveLocked because of pass");
 
         ClearPassTarget();
         LoseBall();

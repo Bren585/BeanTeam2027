@@ -5,9 +5,11 @@ using Action = Unity.Behavior.Action;
 using Unity.Properties;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "MoveToFarPost", story: "Move to Far Post Action", category: "Action", id: "990cd8901d9494a7ebea04dc596e9374")]
+[NodeDescription(name: "MoveToFarPost", story: "Move to Far Post Action , Maximum random numbers x= [randMaxX] and z= [randMaxZ]", category: "Action", id: "990cd8901d9494a7ebea04dc596e9374")]
 public partial class MoveToFarPostAction : ActionBase
 {
+    [SerializeReference] public BlackboardVariable<float> RandMaxX;
+    [SerializeReference] public BlackboardVariable<float> RandMaxZ;
     Vector3 targetPosition;
 
     protected override Status OnStart()
@@ -73,8 +75,12 @@ public partial class MoveToFarPostAction : ActionBase
 		// OffensiveMiddleの基準点からオフェンスの基準点までの距離を計算
 		Vector3 length = middleOffenseBasePosition - offenseBasePosition;
 
+		// 乱数を生成して目標地点に加算
+		float randX = UnityEngine.Random.Range(-RandMaxX, RandMaxX);
+		float randZ = UnityEngine.Random.Range(-RandMaxZ, RandMaxZ);
+
 		// 計算して目標地点を返す
-		return offenseBasePosition + direction * length.magnitude;
+		return offenseBasePosition + direction * length.magnitude + new Vector3(randX, 0, randZ);
 	}
 }
 
