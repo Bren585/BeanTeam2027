@@ -1,97 +1,102 @@
 using System.Linq;
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class EffectOperator : MonoBehaviour
 {
-    [SerializeField] private ParticleSystem ballEffect;
-    [SerializeField] private TrailRenderer trailRenderer;
-    [SerializeField] private GameObject player;
-    private PlayerController playerController;
+    CharacterController characterController = null;
+    CharacterBase characterBase = null;
 
-    private ParticleSystem[] dustParticle;
+    //---DustParticle関連の変数--------------
+    private ParticleSystem dustParticle;
     [SerializeField] private float dustThreshold = 15f;
-    private bool[] isDustPlaying;
+    private bool isDustPlaying = false;
+    //---------------------------------------
 
-    [SerializeField] private ParticleSystem ballSpeedLine;
-    private bool isFlyng = false;
+    //---Attack_Claw関連の変数--------------
+    [SerializeField] private VisualEffect attackClawParticle;
+    private bool isAttackClawPlaying = false;
+    //---------------------------------------
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        characterController = GetComponentInParent<CharacterController>();
+        characterBase = GetComponentInParent<CharacterBase>();
         DustParticle_Init();
-        ballEffect.Stop();
-        playerController = player.GetComponent<PlayerController>();
-        ballSpeedLine.Stop();
+        Attack_Claw_Init();
     }
 
     // Update is called once per frame
     void Update()
     {
         DustParticle_Update();
-
-        //----ボール飛行時のスピードラインエフェクト-----いらなくなったら消す
-        GameBall gameBall = ballSpeedLine.GetComponentInParent<GameBall>();
-        if (gameBall.inFlight && !isFlyng)
-        {
-            ballSpeedLine.Play();
-            isFlyng = true;
-
-        }
-        else if (!gameBall.inFlight && isFlyng)
-        {
-            ballSpeedLine.Stop();
-            isFlyng = false;
-        }
-        //--------
-
-        if (playerController.playerCharacter.isShooting)
-        {
-            ballEffect.Play();
-            trailRenderer.enabled = true;
-        }
-        else
-        {
-            ballEffect.Stop();
-            trailRenderer.enabled = false;
-        }
+        Attack_Claw_Update();
     }
 
+
+
+    //↓DustParticle////////////////////////////////////////////////////////////////////////////////////////
     // DustParticleの初期化
     void DustParticle_Init()
     {
         //砂埃パーティクルを取得し、初期化する
-        dustParticle = GameObject.FindObjectsByType<ParticleSystem>();
-        foreach (var dust in dustParticle)
-            dust.Stop(); 
-        isDustPlaying = new bool[dustParticle.Length];
+        dustParticle = transform.parent.Find("DustParticle").GetComponent<ParticleSystem>();
+        dustParticle.Stop();
+        isDustPlaying = false;
     }
 
     // DustParticleの更新
     void DustParticle_Update()
     {
-        for (int i = 0; i < dustParticle.Length; i++)
+        if (characterController == null) return; //nullチェック
+        if (characterController.velocity.magnitude >= dustThreshold)
         {
-            var dust = dustParticle[i];
-            CharacterController characterController = dust.GetComponentInParent<CharacterController>();
-            if (characterController == null) continue; //nullチェック
-            if (characterController.velocity.magnitude >= dustThreshold)
+            // 速度が閾値以上の場合、パーティクルを再生
+            //Debug.Log(characterController.velocity.magnitude);
+            if (!isDustPlaying)
             {
-                // 速度が閾値以上の場合、パーティクルを再生
-                //Debug.Log(characterController.velocity.magnitude);
-                if (!isDustPlaying[i])
-                {
-                    dust.Play();
-                    isDustPlaying[i] = true;
-                }
+                dustParticle.Play();
+                isDustPlaying = true;
             }
-            else
+        }
+        else
+        {
+            // 速度が閾値未満の場合、パーティクルを停止
+            if (isDustPlaying)
             {
-                // 速度が閾値未満の場合、パーティクルを停止
-                if (isDustPlaying[i])
-                {
-                    dust.Stop();
-                    isDustPlaying[i] = false;
-                }
+                dustParticle.Stop();
+                isDustPlaying = false;
+            }
+        }
+    }
+    //↑DustParticle///////////////////////////////////////////////////////////////////////////////////
+
+    //↓Attack_Claw//////////////////////////////////////////////////////////////////////////////////
+    void Attack_Claw_Init()
+    {
+        //攻撃用のパーティクルを取得し、初期化する
+        attackClawParticle = transform.parent.Find("Attack_Claw").GetComponent<VisualEffect>();
+        attackClawParticle.Stop();
+        isAttackClawPlaying = false;
+    }
+
+    void Attack_Claw_Update()
+    {
+        if (characterBase.isTacking)
+        {
+            if (!isAttackClawPlaying)
+            {
+                attackClawParticle.Play();
+                isAttackClawPlaying = true;
+            }
+        }
+        else
+        {
+            if (isAttackClawPlaying)
+            {
+                attackClawParticle.Stop();
+                isAttackClawPlaying = false;
             }
         }
     }
