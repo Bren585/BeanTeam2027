@@ -10,7 +10,8 @@ using Action = Unity.Behavior.Action;
 // シュートを止めるために飛び込む
 public partial class DiveToShootAction : ActionBase
 {
-    protected override Status OnStart()
+	float speedFactor = 1.0f;
+	protected override Status OnStart()
     {
 		if (base.OnStart() == Status.Failure)
 			return Status.Failure;
@@ -20,7 +21,8 @@ public partial class DiveToShootAction : ActionBase
 			return Status.Failure;
 
 		// 移動目標設定
-		characterAIAgent.KeeperDive(DiveTargetPosition(MatchManager.Instance.BallFlightDirection));
+		//characterAIAgent.KeeperDive(DiveTargetPosition(MatchManager.Instance.BallFlightDirection, 1.5f, 20.0f));
+		characterAIAgent.KeeperDive(DiveTargetPosition(MatchManager.Instance.BallFlightDirection), speedFactor);
 
 		characterAIAgent.SetStrafe(true);
 		// 移動開始処理
@@ -77,7 +79,57 @@ public partial class DiveToShootAction : ActionBase
 		//projectedDist = Mathf.Max(0f, projectedDist); // ボールの現在位置より後ろにはしない例
 
 		Vector3 closestPointOnLine = origin + dir * projectedDist;
+
+		if(closestPointOnLine.y < GameObject.transform.position.y)
+		{
+			closestPointOnLine.y = GameObject.transform.position.y;
+		}
+
+		// TODO:投影距離が小さい場合、ボールとの距離が近いということで急がなければならないため、
+		// スピードを上げるためにspeedFactorを増やす
+		speedFactor = 1.0f;
+		
+
 		return closestPointOnLine;
 	}
+
+	Vector3 DiveTargetPosition(Vector3 flightBallDirection, float minLeadDistance, float maxDiveDistance = 5.0f)
+	{
+		Transform ballTransform = MatchManager.Instance != null
+			? MatchManager.Instance.BallTransform
+			: null;
+
+		if (ballTransform == null)
+		{
+			Debug.Log("飛び込み処理：ボールTransformがNull");
+			return GameObject.transform.position;
+		}
+
+		Vector3 ballPosition = ballTransform.position;
+
+		if (flightBallDirection.sqrMagnitude <= 0.0001f)
+		{
+			Debug.Log("飛び込み処理：flightBallDirectionが小さすぎる");
+			return ballPosition;
+		}
+
+		Vector3 dir = flightBallDirection.normalized;
+		Vector3 selfPos = GameObject.transform.position;
+		Vector3 toSelf = selfPos - ballPosition;
+
+		// 内積が小さくても最低 minLeadDistance は進んだ軌道上の地点を狙う
+		float projectedDist = Mathf.Max(minLeadDistance, Vector3.Dot(toSelf, dir));
+		Vector3 targetPoint = ballPosition + dir * projectedDist;
+
+		// 自機から遠すぎる座標になるのを防ぐ場合
+		Vector3 toTarget = targetPoint - selfPos;
+		if (toTarget.sqrMagnitude > maxDiveDistance * maxDiveDistance)
+		{
+			targetPoint = selfPos + toTarget.normalized * maxDiveDistance;
+		}
+
+		return targetPoint;
+	}
+
 }
 

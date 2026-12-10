@@ -93,7 +93,9 @@ public class GameBall : MonoBehaviour
 
     public Vector3 FlightDirection => currentPath.Direction;
 
-    public BallHolder GetOwner() { return owner; }
+    public float Duration => currentPath.duration;
+
+	public BallHolder GetOwner() { return owner; }
 
     public void SetOwner(BallHolder holder) { owner = holder; }
 

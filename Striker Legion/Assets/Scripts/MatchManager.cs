@@ -42,6 +42,7 @@ public class MatchManager : MonoBehaviour
 	public Transform BallTransform => gameBall.transform;
 
 	public Vector3 BallFlightDirection => gameBall.FlightDirection;
+	public float BallDuration => gameBall.Duration;
 
 	public bool IsBallinFlight => gameBall != null && gameBall.inFlight;
 

@@ -93,9 +93,9 @@ public class CharacterAIAgent : MonoBehaviour
 
 	private Vector3 debugPosition = Vector3.zero;
 	// キーパーの飛び込み処理
-	public void KeeperDive(Vector3 targetPosition)
+	public void KeeperDive(Vector3 targetPosition, float speedFactor = 1.0f)
 	{
-		owner.KeeperDive(targetPosition); debugPosition = targetPosition;
+		owner.KeeperDive(targetPosition, speedFactor); debugPosition = targetPosition;
 	}
 	// パス関数（CharacterBaseから呼び出し）
 	public void Pass() => owner.KickBall();

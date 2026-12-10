@@ -69,7 +69,7 @@ public class CharacterBase : BallHolder
     }
 
 	// キーパーのヒットボックスを有効化している時間の最大値
-	float keeperMaxTimer = 1.0f;
+	float keeperMaxTimer = 1.5f;
 
 	// キーパーのヒットボックスを有効化している時間を計測するタイマー
 	float keeperHitboxTimer;
@@ -347,16 +347,16 @@ public class CharacterBase : BallHolder
         _velocity += input * acceleration;
     }
 
-    public void AddImpulse(Vector3 impulse, float mobilityScale = 0f, bool jump = false)
+    public void AddImpulse(Vector3 impulse, float speedFactor = 1.0f, float mobilityScale = 0f, bool jump = false)
     {
         // 任意：機動力を衝撃量にも少し反映させたい場合（0ならそのまま適用）
         float mobility = body.isGrounded ? info.groundMobility : info.airMobility;
         float modifier = Mathf.Lerp(1f, Mathf.Pow(2f, mobility - 1f), mobilityScale);
         float jumpPower = jump ? baseInfo.jumpStrength : 1.0f;
-        Vector3 scaledImpulse = impulse * modifier * jumpPower;
+        Vector3 scaledImpulse = impulse.normalized * modifier * jumpPower;
 
-        // ベクトルを上書きする
-        _velocity = scaledImpulse;
+		// ベクトルを上書きする
+		_velocity = scaledImpulse * speedFactor;
 
         // 瞬間移動した直後は「移動中」扱いにしたい場合
         if (scaledImpulse.sqrMagnitude > 0.001f)
@@ -365,7 +365,7 @@ public class CharacterBase : BallHolder
         }
     }
 
-	public void KeeperDive(Vector3 targetPosition)
+	public void KeeperDive(Vector3 targetPosition, float speedFactor = 1.0f)
 	{
 		Vector3 v = targetPosition - transform.position;
 		if (v.sqrMagnitude < 0.001f)
@@ -376,7 +376,7 @@ public class CharacterBase : BallHolder
 		Vector3 dir = v.normalized;
 
 		// キャラに瞬間的に速度を与える
-		AddImpulse(dir, 1.0f, true);
+		AddImpulse(dir, speedFactor, 0.5f, true);
 
 		// キーパー用ヒットボックスを有効化
 		keeperHitbox.SetActive(true);
@@ -524,12 +524,12 @@ public class CharacterBase : BallHolder
 
 	private void OnTriggerStay(Collider other)
 	{
-        if(respawntWarpFrame > 0)
-		{
+        // リスポーン後のフレーム数が残っている場合は、シュート判定を無効化する
+        if (respawntWarpFrame > 0)
+        {
             Debug.Log(name + ":リスポーン後のフレーム数が残っているため、シュート判定を無効化します。残りフレーム数:" + respawntWarpFrame);
-			// リスポーン後のフレーム数が残っている場合は、シュート判定を無効化する
-			return;
-		}
+            return;
+        }
 
 		if (!isShooting &&other.gameObject.tag == "Goal" && other.transform.Find("ShootCamOrigin").Find("AimMarker").GetComponent<AimMarkerController>().team != this.team && hasBall == true)
 		{
