@@ -4,6 +4,8 @@ using System.Collections.Generic;
 //using Unity.Collections.Tests.CoreCLR.TestJobs;
 //using Unity.VisualScripting;
 using UnityEngine;
+using static UnityEditor.ShaderData;
+
 //using UnityEngine.AI;
 //using UnityEngine.TextCore.Text;
 //using static UnityEditor.ShaderGraph.Internal.KeywordDependentCollection;
@@ -469,6 +471,9 @@ public class CharacterBase : BallHolder
         if (other.gameObject.name == "TackleHitbox")
         {
             if (!hasBall) { return; }
+            // ボールが飛んでる状態だったら無視（パスの途中だったりするため）
+            if (MatchManager.Instance.IsBallinFlight) { return; }
+
             CharacterBase opponent = other.GetComponentInParent<CharacterBase>();
             if (BallHandlingFail())
             {
@@ -619,6 +624,35 @@ public class CharacterBase : BallHolder
         return bestCandidate;
     }
 
+    private CharacterBase LongPassTarget()
+    {
+		CharacterBase bestCandidate = null;
+		float bestDistance = 0.0f;
+
+		CharacterBase[] characters = FindObjectsByType<CharacterBase>();
+
+        // 最も遠くにいるキャラを対象にパスを出す
+        foreach (CharacterBase character in characters)
+        {
+            if (character == this) continue;
+            if (character.team != team) continue;
+
+            Vector3 toCharacter = character.transform.position - transform.position;
+            float dot = Vector3.Dot(transform.forward, toCharacter.normalized);
+
+            if (dot <= 0.7071) continue; // cosf(PI/4)
+
+            float distance = toCharacter.magnitude;
+
+            // 遠いキャラを取るようにする
+            if (distance <= bestDistance) { continue; }
+
+            bestCandidate = character;
+            bestDistance = distance;
+        }
+		return bestCandidate;
+	}
+
     public CharacterBase PassTarget() { return PassTarget(out _); }
 
 	public bool EnablePass()
@@ -654,86 +688,115 @@ public class CharacterBase : BallHolder
     }
 
 
-    public void KickBall()
+    public void KickBall(bool isLongPass = false)
     {
         if (!hasBall) return;
 
-        GameBall gameBall = FindAnyObjectByType<GameBall>();
-
         // Check Pass Or Goal
         if (isShooting)
+            Shoot();
+        else if (isLongPass)
+            LongPass();
+        else
+            Pass();
+	}
+
+    private void Shoot()
+    {
+        //--Shoot to Goal--
+        AimMarkerController[] targets = FindObjectsByType<AimMarkerController>();
+
+        foreach (AimMarkerController goalCandidate in targets)
         {
-            //--Shoot to Goal--
-            AimMarkerController[] targets = FindObjectsByType<AimMarkerController>();
+            if (goalCandidate.team == team) continue;
+            Debug.Log("Shooting to Goal");
+            // Kick the ball to Goal
+
+            GameBall.flight shootFlight = new GameBall.flight(this, goalCandidate, 0, 20);
+
+            // シュートの軌道を渡す
+            gameBall.Kick(shootFlight);
+            // AimMarkerをボールの持ち主として設定
+            gameBall.SetOwner(goalCandidate);
 
 
-            foreach (AimMarkerController goalCandidate in targets)
-            {
-                if (goalCandidate.team == team) continue;
-                Debug.Log("Shooting to Goal");
-                // Kick the ball to Goal
+            CharacterEventChannel.RaiseShootEnd();
 
-                GameBall.flight shootFlight = new GameBall.flight(this, goalCandidate, 0, 20);
-
-                // シュートの軌道を渡す
-                gameBall.Kick(shootFlight);
-				// AimMarkerをボールの持ち主として設定
-				gameBall.SetOwner(goalCandidate);
-
-				
-				CharacterEventChannel.RaiseShootEnd();
-                
-                break;
-            }
-
-            ClearPassTarget();
-            LoseBall();
-            isShooting = false;
-            unlockMove();
-            //GameResultManager.instance.AddScore(team == CharacterTeam.Player ? GameResultManager.ScoreSide.Player : GameResultManager.ScoreSide.Enemy, name);
-            GameResultManager.instance.SetShooterName(name);
-
-            // スローモーションを終了する
-            SlowMotionController.Instance.StopSustainedSlow();
-
-			return;
+            break;
         }
-
-        //--Pass to Target--
-        List<RaycastHit> blockers = null;
-        CharacterBase target = PassTarget(out blockers);
-
-        if (target == null) return;
-
-        if (MatchManager.Instance.IsBallinFlight) return;
-
-        if ((target.transform.position - transform.position).magnitude > baseInfo.maxPassDistance) { return; }
-
-        // See if blocked or not
-        if (blockers != null)
-        {
-            blockers.Sort((a, b) => a.distance.CompareTo(b.distance));
-            foreach (RaycastHit blocker in blockers) { 
-                CharacterBase character = blocker.collider.GetComponent<CharacterBase>();
-                if (character == null) continue;
-                if (character.BallHandlingSuccess())
-                {
-                    target = character;
-                    break;
-                }
-            }
-        }
-
-        // Kick the ball to Target
-        gameBall.Kick(new GameBall.flight(this, target, 1.5f, 20));
-        gameBall.SetOwner(target);
-        target.lockMove();
-        Debug.Log(target.name + ":MoveLocked because of pass");
 
         ClearPassTarget();
         LoseBall();
-        animator.SetTrigger("Shoot");
+        isShooting = false;
+        unlockMove();
+        //GameResultManager.instance.AddScore(team == CharacterTeam.Player ? GameResultManager.ScoreSide.Player : GameResultManager.ScoreSide.Enemy, name);
+        GameResultManager.instance.SetShooterName(name);
+
+        // スローモーションを終了する
+        SlowMotionController.Instance.StopSustainedSlow();
     }
+
+    private void Pass()
+    {
+		//--Pass to Target--
+		List<RaycastHit> blockers = null;
+		CharacterBase target = PassTarget(out blockers);
+
+		if (target == null) return;
+
+		if (MatchManager.Instance.IsBallinFlight) return;
+
+		if ((target.transform.position - transform.position).magnitude > baseInfo.maxPassDistance) { return; }
+
+		// See if blocked or not
+		if (blockers != null)
+		{
+			blockers.Sort((a, b) => a.distance.CompareTo(b.distance));
+			foreach (RaycastHit blocker in blockers)
+			{
+				CharacterBase character = blocker.collider.GetComponent<CharacterBase>();
+				if (character == null) continue;
+				if (character.BallHandlingSuccess())
+				{
+					target = character;
+					break;
+				}
+			}
+		}
+
+		// Kick the ball to Target
+		gameBall.Kick(new GameBall.flight(this, target, 1.5f, 20));
+		gameBall.SetOwner(target);
+		target.lockMove();
+		Debug.Log(target.name + ":MoveLocked because of pass");
+
+		ClearPassTarget();
+		LoseBall();
+		animator.SetTrigger("Shoot");
+	}
+
+    private void LongPass()
+    {
+		//--Pass to Target--
+		CharacterBase target = LongPassTarget();
+
+        if (target == null)
+        {
+            Debug.Log(name + "ロングパスの対象がいない");
+            return;
+        }
+		if (MatchManager.Instance.IsBallinFlight) return;
+
+		// Kick the ball to Target
+		gameBall.Kick(new GameBall.flight(this, target, 10.0f, 20));
+		gameBall.SetOwner(target);
+		target.lockMove();
+		Debug.Log(target.name + ":MoveLocked because of pass");
+
+		ClearPassTarget();
+		LoseBall();
+		animator.SetTrigger("Shoot");
+	}
 
 	public bool CanSkill()
     {

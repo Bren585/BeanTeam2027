@@ -11,6 +11,7 @@ using Action = Unity.Behavior.Action;
 public partial class DiveToShootAction : ActionBase
 {
 	float speedFactor = 1.0f;
+	bool isMove = false;
 	protected override Status OnStart()
     {
 		if (base.OnStart() == Status.Failure)
@@ -22,7 +23,8 @@ public partial class DiveToShootAction : ActionBase
 
 		// 移動目標設定
 		//characterAIAgent.KeeperDive(DiveTargetPosition(MatchManager.Instance.BallFlightDirection, 1.5f, 20.0f));
-		characterAIAgent.KeeperDive(DiveTargetPosition(MatchManager.Instance.BallFlightDirection), speedFactor);
+		Vector3 targetPosition = DiveTargetPosition(MatchManager.Instance.BallFlightDirection);
+		characterAIAgent.KeeperDive(targetPosition, speedFactor);
 
 		characterAIAgent.SetStrafe(true);
 		// 移動開始処理
@@ -30,6 +32,11 @@ public partial class DiveToShootAction : ActionBase
 
 		characterAIAgent.DebugText.SetText("キーパーの飛び込み");
 
+		if (isMove)
+		{
+			characterAIAgent.SetTargetPosition(targetPosition);
+			characterAIAgent.SteeringController.StartMove(SteeringMode.Arrive);
+		}
 		Debug.Log(GameObject.name + "飛び込み");
 
 
@@ -87,8 +94,9 @@ public partial class DiveToShootAction : ActionBase
 
 		// TODO:投影距離が小さい場合、ボールとの距離が近いということで急がなければならないため、
 		// スピードを上げるためにspeedFactorを増やす
-		speedFactor = 1.0f;
-		
+		speedFactor = 0.95f;
+
+		isMove = projectedDist < 0.7f;
 
 		return closestPointOnLine;
 	}

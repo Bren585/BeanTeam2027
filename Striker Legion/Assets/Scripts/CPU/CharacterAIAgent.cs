@@ -100,8 +100,13 @@ public class CharacterAIAgent : MonoBehaviour
 	// パス関数（CharacterBaseから呼び出し）
 	public void Pass() => owner.KickBall();
 
+	// ロングパス関数（CharacterBaseから呼び出し）
+	public void LongPass() => owner.KickBall(true);
+
     // シュート関数（CharacterBaseから呼び出し）
     public void Shoot() => owner.KickBall();
+
+
 	public bool IsShootable => owner.isShooting;
 
 	// パスが可能か
