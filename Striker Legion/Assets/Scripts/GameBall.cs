@@ -87,6 +87,9 @@ public class GameBall : MonoBehaviour
     public bool inFlight { get; private set; } = false; //getter for FliyngEffect
     flight currentPath;
 
+    [SerializeField] private bool isEnterGoalErea = false;
+	[SerializeField] private CharacterTeam enterGoalEreaTeam = CharacterTeam.Player;
+
     [SerializeField] float maxCatchupSpeed = 40;
 
     [SerializeField] BallHolder owner = null;
@@ -99,8 +102,12 @@ public class GameBall : MonoBehaviour
 
     public void SetOwner(BallHolder holder) { owner = holder; }
 
-    // Update is called once per frame
-    void Update()
+    public bool IsEnterGoalErea => isEnterGoalErea;
+
+    public CharacterTeam EnterGoalEreaTeam => enterGoalEreaTeam;
+
+	// Update is called once per frame
+	void Update()
     {
         if (inFlight)
         {
@@ -127,7 +134,24 @@ public class GameBall : MonoBehaviour
         }
     }
 
-    public void Kick(flight path)
+    private void OnTriggerEnter(Collider other)
+    {
+        if(other.CompareTag("Goal"))
+        {
+            isEnterGoalErea = true;
+			enterGoalEreaTeam = other.transform.Find("ShootCamOrigin").Find("AimMarker").GetComponent<AimMarkerController>().team;
+		}
+    }
+
+	private void OnTriggerExit(Collider other)
+	{
+		if (other.CompareTag("Goal"))
+		{
+			isEnterGoalErea = false;
+		}
+	}
+
+	public void Kick(flight path)
     {
         inFlight = true;
         currentPath = path;

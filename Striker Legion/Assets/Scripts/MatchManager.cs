@@ -51,6 +51,10 @@ public class MatchManager : MonoBehaviour
 
 	public Transform GetGoal(CharacterTeam team) { return (team == CharacterTeam.Player) ? PlayerGoal : EnemyGoal; }
 
+	// ボールがゴールのエリアに入ったかどうか
+	// 引数でどちらのチームのゴールかを取得
+	public bool IsBallEnterGoalErea(out CharacterTeam team) { team = gameBall.EnterGoalEreaTeam; return gameBall.IsEnterGoalErea; }
+
 	private void Awake()
 	{
 		// シングルトンのチェック
