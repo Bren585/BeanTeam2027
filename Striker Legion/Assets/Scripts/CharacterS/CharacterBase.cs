@@ -1,9 +1,14 @@
 using System.Collections.Generic;
-using System.Reflection.Metadata.Ecma335;
-using Unity.Collections;
-using Unity.Collections.Tests.CoreCLR.TestJobs;
-using Unity.VisualScripting;
+//using System.Reflection.Metadata.Ecma335;
+//using Unity.Collections;
+//using Unity.Collections.Tests.CoreCLR.TestJobs;
+//using Unity.VisualScripting;
 using UnityEngine;
+using static UnityEditor.ShaderData;
+
+//using UnityEngine.AI;
+//using UnityEngine.TextCore.Text;
+//using static UnityEditor.ShaderGraph.Internal.KeywordDependentCollection;
 using static UnityEngine.Mathf;
 
 [RequireComponent(typeof(CharacterController))]
@@ -14,6 +19,9 @@ public class CharacterBase : BallHolder
     private CharacterController body;
     private GameObject ball;
     private GameObject tackleHitbox;
+
+    private GameObject keeperHitbox;
+
     private Animator animator;
 
     // 繧ｭ繝｣繝ｩ螳夂ｾｩ *******************************************************************************************
@@ -48,7 +56,7 @@ public class CharacterBase : BallHolder
     bool strafing = false;
     bool moving = false;
     bool flying = false;
-    bool moveLocked = false;
+	[SerializeField] private bool moveLocked = false;
     public bool isShooting { get; private set; } = false;
     public bool isTacking { get; private set; } = false;
 
@@ -62,13 +70,29 @@ public class CharacterBase : BallHolder
         } 
     }
 
-    float tackleTimer;
+	// キーパーのヒットボックスを有効化している時間の最大値
+	float keeperMaxTimer = 1.5f;
+
+	// キーパーのヒットボックスを有効化している時間を計測するタイマー
+	float keeperHitboxTimer;
+
+	// キーパーがボールをキャッチしたかどうかのフラグ
+	bool isKeeperCatch = false;
+    public bool IsKeeperCatch => isKeeperCatch;
+    public void KeeperCatch() { isKeeperCatch = true; }
+
+	float tackleTimer;
     [SerializeField] private float downTimer;
 
     public bool isDown { get { return downTimer > 0; } }
 
     CharacterBase passTarget = null;
-	
+
+    // ワープ後のフレーム数
+    int respawntWarpFrame = 0;
+
+    bool isParticleEmission = true;
+
 
 	// 関数 *******************************************************************************************
 
@@ -78,7 +102,9 @@ public class CharacterBase : BallHolder
         ball = transform.Find("Ball").gameObject;
         ball.SetActive(false);
         tackleHitbox = transform.Find("TackleHitbox").gameObject;
+		keeperHitbox = transform.Find("KeeperHitbox").gameObject;
         tackleHitbox.SetActive(false);
+		keeperHitbox.SetActive(false);
 
         animator = GetComponentInChildren<Animator>();
     }
@@ -86,8 +112,6 @@ public class CharacterBase : BallHolder
     void Start()
     {
         tackleTimer = baseInfo.tackleCooldown;
-
-       
 	}
 
 	void Update()
@@ -98,17 +122,27 @@ public class CharacterBase : BallHolder
 
         UpdateTackle();
 
-        if (isDown)
+		// キーパーのヒットボックスの有効化時間を更新
+		UpdateKeeperTimer();
+
+		if (isDown)
         {
             _velocity.x = 0;
             _velocity.z = 0;
             downTimer -= Time.deltaTime;
-            if (downTimer <= 0) { animator.SetTrigger("Recover"); }
+            if (downTimer <= 0) { 
+                animator.SetTrigger("Recover");
+                unlockMove();
+            }
             return;
         }
 
         UpdateMovement();
-    }
+
+		// リスポーンのフレーム数を更新
+		UpdateRespawn();
+
+	}
 
     private void OnEnable()
     {
@@ -122,8 +156,29 @@ public class CharacterBase : BallHolder
         CharacterEventChannel.ShootEnded -= OnShootEventExit;
     }
 
-    public void OnShootEventEnter() { Debug.Log("ShootEnter");  moveLocked = true; }
-    public void OnShootEventExit()  { Debug.Log("ShootExit");   moveLocked = false; }
+    public void OnShootEventEnter() { Debug.Log(gameObject.name + "ShootEnter");  moveLocked = true; }
+    public void OnShootEventExit()  { Debug.Log(gameObject.name + "ShootExit");   moveLocked = false; }
+
+    void UpdateRespawn()
+    {
+        if (respawntWarpFrame <= 0)
+            return;
+
+        respawntWarpFrame--;
+
+        if (respawntWarpFrame > 0)
+            return;
+
+        // ---------- リスポーンで一時的に無効化していた内容の変更 ----------------------
+
+        // パーティクルのエミッションを有効化する
+        foreach (ParticleSystem ps in gameObject.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            ParticleSystem.EmissionModule emission = default;
+            emission = ps.emission;
+            emission.enabled = true;
+        }
+    }
 
     void UpdatePassTarget()
     {
@@ -154,8 +209,29 @@ public class CharacterBase : BallHolder
         }
     }
 
+    void UpdateKeeperTimer()
+    {
+		// 有効化時間が0以下なら何もしない
+		if (keeperHitboxTimer <= 0.0f)
+            return;
+
+        // カウントダウン
+        keeperHitboxTimer -= Time.deltaTime;
+        if(keeperHitboxTimer <= 0.0f)
+		{
+			// キーパーのヒットボックスを無効化
+			keeperHitbox.SetActive(false);
+			// タイマーをリセット
+			keeperHitboxTimer = 0.0f;
+			// キャッチフラグをリセット
+			isKeeperCatch = false;
+		}
+	}
+
     void UpdateMovement()
     {
+        if(isDown) { return; }
+
         if (flying) // 飛んでる
         {
         }
@@ -238,11 +314,11 @@ public class CharacterBase : BallHolder
         return Vector3.up * velocity.y * Time.deltaTime;
     }
 
-    /// <summary>
-    /// キャラに速度を加える
-    /// </summary>
-    /// <param name="input">速度</param>
-    public void Move(Vector3 input)
+	/// <summary>
+	/// キャラに速度を加える
+	/// </summary>
+	/// <param name="input">速度</param>
+	public void Move(Vector3 input)
     {
         if (moveLocked) { return; }
 
@@ -273,11 +349,78 @@ public class CharacterBase : BallHolder
         _velocity += input * acceleration;
     }
 
-    /// <summary>
-    /// 移動先に向くべきか
-    /// </summary>
-    /// <param name="strafe">trueなら動いている向きに回る、falseなら向かない</param>
-    public void SetStrafe(bool strafe)
+    public void AddImpulse(Vector3 impulse, float speedFactor = 1.0f, float mobilityScale = 0f, bool jump = false)
+    {
+        // 任意：機動力を衝撃量にも少し反映させたい場合（0ならそのまま適用）
+        float mobility = body.isGrounded ? info.groundMobility : info.airMobility;
+        float modifier = Mathf.Lerp(1f, Mathf.Pow(2f, mobility - 1f), mobilityScale);
+        float jumpPower = jump ? baseInfo.jumpStrength : 1.0f;
+        Vector3 scaledImpulse = impulse.normalized * modifier * jumpPower;
+
+		// ベクトルを上書きする
+		_velocity = scaledImpulse * speedFactor;
+
+        // 瞬間移動した直後は「移動中」扱いにしたい場合
+        if (scaledImpulse.sqrMagnitude > 0.001f)
+        {
+            moving = true;
+        }
+    }
+
+	public void KeeperDive(Vector3 targetPosition, float speedFactor = 1.0f)
+	{
+		Vector3 v = targetPosition - transform.position;
+		if (v.sqrMagnitude < 0.001f)
+		{
+			v = transform.forward;
+		}
+
+		Vector3 dir = v.normalized;
+
+		// キャラに瞬間的に速度を与える
+		AddImpulse(dir, speedFactor, 0.5f, true);
+
+		// キーパー用ヒットボックスを有効化
+		keeperHitbox.SetActive(true);
+
+		// タイマーのカウント開始
+		keeperHitboxTimer = keeperMaxTimer;
+	}
+
+    // リスポーン処理
+    public void Respawn()
+    {
+        // キャラの速力をリセット
+        _velocity = Vector3.zero;
+
+
+        // ダウン状態なら、ダウン状態を解除する
+        downTimer = 0;
+        animator.SetTrigger("Recover");
+
+        isShooting = false;
+        moveLocked = false;
+
+        // リスポーン後のフレーム数を設定
+        respawntWarpFrame = 2;
+
+		// パーティクルのエミッションを無効化する
+		foreach (ParticleSystem ps in gameObject.GetComponentsInChildren<ParticleSystem>(true))
+		{
+		    ParticleSystem.EmissionModule emission = default;
+			emission = ps.emission;
+            emission.enabled = false;
+            ps.Clear();
+		}
+
+		Debug.Log(name + ":リスポーン処理");
+    }
+
+	/// <summary>
+	/// 移動先に向くべきか
+	/// </summary>
+	/// <param name="strafe">trueなら動いている向きに回る、falseなら向かない</param>
+	public void SetStrafe(bool strafe)
     {
         if (flying) strafing = false;
         else        strafing = strafe;
@@ -299,7 +442,7 @@ public class CharacterBase : BallHolder
 
     public void Tackle()
     {
-        if (hasBall || moveLocked) return;
+        if (hasBall || moveLocked || isDown) return;
         if (tackleTimer < baseInfo.tackleCooldown) return;
         tackleTimer = 0;
         isTacking = true;
@@ -328,6 +471,9 @@ public class CharacterBase : BallHolder
         if (other.gameObject.name == "TackleHitbox")
         {
             if (!hasBall) { return; }
+            // ボールが飛んでる状態だったら無視（パスの途中だったりするため）
+            if (MatchManager.Instance.IsBallinFlight) { return; }
+
             CharacterBase opponent = other.GetComponentInParent<CharacterBase>();
             if (BallHandlingFail())
             {
@@ -336,47 +482,99 @@ public class CharacterBase : BallHolder
                 gameBall.Kick(new GameBall.flight(this, opponent, 0, 20));
                 gameBall.SetOwner(opponent);
                 opponent.lockMove();
+                Debug.Log(opponent.name + ":MoveLocked because of tackle");
                 LoseBall();
                 ClearPassTarget();
                 SkillBar.instance.GainForTackle(opponent.team);
 
                 // ダウン
                 downTimer = baseInfo.maxDownTime * (1 - info.constition);
-                animator.SetTrigger("Down");
-            }
+
+                if(downTimer > 0.0f)
+                    animator.SetTrigger("Down");
+
+                //Debug.Log(name + ":タックルされてボールを奪われました。ダウン時間:" + downTimer + "マックスダウン時間:" + baseInfo.maxDownTime + "復帰力:" + info.constition);
+			}
         }
         //HACK: if文が長すぎる
-        else if (other.gameObject.tag == "Goal" && other.transform.Find("ShootCamOrigin").Find("AimMarker").GetComponent<AimMarkerController>().team != this.team && hasBall == true)
-        {
-            // Enter Shooting Mode
-            //
-            // Shooting Mode is a separate script
-            // Camera moves close into the shooter, and time slows down
-            // Shooter moves a cursor (speed based on speed) to aim
-            // If the defender is a player, they also have a cursor to aim their defense
-            // Shooter shoots
-            // Defender uses speed stat to attempt to close the distance (time limit emposed by shooter power)
-            // If defender reaches, they use they're constitution (and maybe ballhandle) to try to block
-            // Player defender gets a bonus in speed and block if they aimed correctly 
-            //
-            // 日本語 (機械翻訳)
-            // シュートモードは別スクリプトで処理
-            // カメラがシューターに接近し、時間の流れが遅くなる
-            // シューターはカーソルを動かして狙いを定める（カーソルの移動速度はステータスの「スピード」に依存）
-            // ディフェンダーがプレイヤーの場合、同様にカーソルを使って守備位置を狙う
-            // シューターがシュートを放つ
-            // ディフェンダーは「スピード」のステータスを活かして距離を詰めようとする（制限時間はシューターのパワーに依存）
-            // ディフェンダーが到達した場合、「スタミナ（Constitution）」（および場合によっては「ボールハンドリング」）を使ってブロックを試みる
-            // プレイヤーがディフェンダーの場合、狙いが正確であればスピードとブロックにボーナスが加算される
-            // 
+        //else if (other.gameObject.tag == "Goal" && other.transform.Find("ShootCamOrigin").Find("AimMarker").GetComponent<AimMarkerController>().team != this.team && hasBall == true)
+        //{
+        //    // Enter Shooting Mode
+        //    //
+        //    // Shooting Mode is a separate script
+        //    // Camera moves close into the shooter, and time slows down
+        //    // Shooter moves a cursor (speed based on speed) to aim
+        //    // If the defender is a player, they also have a cursor to aim their defense
+        //    // Shooter shoots
+        //    // Defender uses speed stat to attempt to close the distance (time limit emposed by shooter power)
+        //    // If defender reaches, they use they're constitution (and maybe ballhandle) to try to block
+        //    // Player defender gets a bonus in speed and block if they aimed correctly 
+        //    //
+        //    // 日本語 (機械翻訳)
+        //    // シュートモードは別スクリプトで処理
+        //    // カメラがシューターに接近し、時間の流れが遅くなる
+        //    // シューターはカーソルを動かして狙いを定める（カーソルの移動速度はステータスの「スピード」に依存）
+        //    // ディフェンダーがプレイヤーの場合、同様にカーソルを使って守備位置を狙う
+        //    // シューターがシュートを放つ
+        //    // ディフェンダーは「スピード」のステータスを活かして距離を詰めようとする（制限時間はシューターのパワーに依存）
+        //    // ディフェンダーが到達した場合、「スタミナ（Constitution）」（および場合によっては「ボールハンドリング」）を使ってブロックを試みる
+        //    // プレイヤーがディフェンダーの場合、狙いが正確であればスピードとブロックにボーナスが加算される
+        //    // 
 
-            CharacterEventChannel.RaiseShootBegin();
-            isShooting = true;
-            _velocity = Vector3.zero;
-        }
+        //    CharacterEventChannel.RaiseShootBegin();
+        //    isShooting = true;
+        //    _velocity = Vector3.zero;
+        //}
     }
 
-    public CharacterBase PassTarget(out List<RaycastHit> outBlockers)
+	private void OnTriggerStay(Collider other)
+	{
+        // リスポーン後のフレーム数が残っている場合は、シュート判定を無効化する
+        if (respawntWarpFrame > 0)
+        {
+            Debug.Log(name + ":リスポーン後のフレーム数が残っているため、シュート判定を無効化します。残りフレーム数:" + respawntWarpFrame);
+            return;
+        }
+
+		if (!isShooting &&other.gameObject.tag == "Goal" && other.transform.Find("ShootCamOrigin").Find("AimMarker").GetComponent<AimMarkerController>().team != this.team && hasBall == true)
+		{
+			// ボールが飛んでいる場合はシュート判定を無効化する
+			if (MatchManager.Instance.IsBallinFlight)
+			{
+				return;
+			}
+
+			// Enter Shooting Mode
+			//
+			// Shooting Mode is a separate script
+			// Camera moves close into the shooter, and time slows down
+			// Shooter moves a cursor (speed based on speed) to aim
+			// If the defender is a player, they also have a cursor to aim their defense
+			// Shooter shoots
+			// Defender uses speed stat to attempt to close the distance (time limit emposed by shooter power)
+			// If defender reaches, they use they're constitution (and maybe ballhandle) to try to block
+			// Player defender gets a bonus in speed and block if they aimed correctly 
+			//
+			// 日本語 (機械翻訳)
+			// シュートモードは別スクリプトで処理
+			// カメラがシューターに接近し、時間の流れが遅くなる
+			// シューターはカーソルを動かして狙いを定める（カーソルの移動速度はステータスの「スピード」に依存）
+			// ディフェンダーがプレイヤーの場合、同様にカーソルを使って守備位置を狙う
+			// シューターがシュートを放つ
+			// ディフェンダーは「スピード」のステータスを活かして距離を詰めようとする（制限時間はシューターのパワーに依存）
+			// ディフェンダーが到達した場合、「スタミナ（Constitution）」（および場合によっては「ボールハンドリング」）を使ってブロックを試みる
+			// プレイヤーがディフェンダーの場合、狙いが正確であればスピードとブロックにボーナスが加算される
+			// 
+
+			Debug.Log(name + ":シュート開始" + other.gameObject.name + "座標:" + transform.position);
+			CharacterEventChannel.RaiseShootBegin();
+			isShooting = true;
+			_velocity = Vector3.zero;
+            SlowMotionController.Instance.StartSustainedSlow();
+		}
+	}
+
+	public CharacterBase PassTarget(out List<RaycastHit> outBlockers)
     {
         CharacterBase bestCandidate = null;
         float bestDistance = float.MaxValue;
@@ -426,6 +624,35 @@ public class CharacterBase : BallHolder
         return bestCandidate;
     }
 
+    private CharacterBase LongPassTarget()
+    {
+		CharacterBase bestCandidate = null;
+		float bestDistance = 0.0f;
+
+		CharacterBase[] characters = FindObjectsByType<CharacterBase>();
+
+        // 最も遠くにいるキャラを対象にパスを出す
+        foreach (CharacterBase character in characters)
+        {
+            if (character == this) continue;
+            if (character.team != team) continue;
+
+            Vector3 toCharacter = character.transform.position - transform.position;
+            float dot = Vector3.Dot(transform.forward, toCharacter.normalized);
+
+            if (dot <= 0.7071) continue; // cosf(PI/4)
+
+            float distance = toCharacter.magnitude;
+
+            // 遠いキャラを取るようにする
+            if (distance <= bestDistance) { continue; }
+
+            bestCandidate = character;
+            bestDistance = distance;
+        }
+		return bestCandidate;
+	}
+
     public CharacterBase PassTarget() { return PassTarget(out _); }
 
 	public bool EnablePass()
@@ -438,6 +665,9 @@ public class CharacterBase : BallHolder
 
         // パスターゲットがパスできる範囲内にいるか
         if ((target.transform.position - transform.position).magnitude > baseInfo.maxPassDistance)
+            return false;
+
+        if (MatchManager.Instance.IsBallinFlight)
             return false;
 
         return true;
@@ -458,67 +688,117 @@ public class CharacterBase : BallHolder
     }
 
 
-    public void KickBall()
+    public void KickBall(bool isLongPass = false)
     {
         if (!hasBall) return;
-        GameBall gameBall = FindAnyObjectByType<GameBall>();
 
         // Check Pass Or Goal
         if (isShooting)
+            Shoot();
+        else if (isLongPass)
+            LongPass();
+        else
+            Pass();
+	}
+
+    private void Shoot()
+    {
+        //--Shoot to Goal--
+        AimMarkerController[] targets = FindObjectsByType<AimMarkerController>();
+
+        foreach (AimMarkerController goalCandidate in targets)
         {
-            //--Shoot to Goal--
-            AimMarkerController[] targets = FindObjectsByType<AimMarkerController>();
-            foreach (AimMarkerController goalCandidate in targets)
-            {
-                if (goalCandidate.team == team) continue;
-                Debug.Log("Shooting to Goal");
-                // Kick the ball to Goal
-                gameBall.Kick(new GameBall.flight(this, goalCandidate, 0, 20));
-                gameBall.SetOwner(goalCandidate);
-                break;
-            }
-            ClearPassTarget();
-            LoseBall();
-            isShooting = false;
-            unlockMove();
-            GameResultManager.instance.AddScore(team == CharacterTeam.Player ? GameResultManager.ScoreSide.Player : GameResultManager.ScoreSide.Enemy, name);
-            return;
+            if (goalCandidate.team == team) continue;
+            Debug.Log("Shooting to Goal");
+            // Kick the ball to Goal
+
+            GameBall.flight shootFlight = new GameBall.flight(this, goalCandidate, 0, 20);
+
+            // シュートの軌道を渡す
+            gameBall.Kick(shootFlight);
+            // AimMarkerをボールの持ち主として設定
+            gameBall.SetOwner(goalCandidate);
+
+
+            CharacterEventChannel.RaiseShootEnd();
+
+            break;
         }
-
-        //--Pass to Target--
-        List<RaycastHit> blockers = null;
-        CharacterBase target = PassTarget(out blockers);
-
-        if (target == null) return;
-
-        if ((target.transform.position - transform.position).magnitude > baseInfo.maxPassDistance) { return; }
-
-        // See if blocked or not
-        if (blockers != null)
-        {
-            blockers.Sort((a, b) => a.distance.CompareTo(b.distance));
-            foreach (RaycastHit blocker in blockers) { 
-                CharacterBase character = blocker.collider.GetComponent<CharacterBase>();
-                if (character == null) continue;
-                if (character.BallHandlingSuccess())
-                {
-                    target = character;
-                    break;
-                }
-            }
-        }
-
-        // Kick the ball to Target
-        gameBall.Kick(new GameBall.flight(this, target, 1.5f, 20));
-        gameBall.SetOwner(target);
-        target.lockMove();
 
         ClearPassTarget();
         LoseBall();
-        animator.SetTrigger("Shoot");
+        isShooting = false;
+        unlockMove();
+        //GameResultManager.instance.AddScore(team == CharacterTeam.Player ? GameResultManager.ScoreSide.Player : GameResultManager.ScoreSide.Enemy, name);
+        GameResultManager.instance.SetShooterName(name);
+
+        // スローモーションを終了する
+        SlowMotionController.Instance.StopSustainedSlow();
     }
 
-    public bool CanSkill()
+    private void Pass()
+    {
+		//--Pass to Target--
+		List<RaycastHit> blockers = null;
+		CharacterBase target = PassTarget(out blockers);
+
+		if (target == null) return;
+
+		if (MatchManager.Instance.IsBallinFlight) return;
+
+		if ((target.transform.position - transform.position).magnitude > baseInfo.maxPassDistance) { return; }
+
+		// See if blocked or not
+		if (blockers != null)
+		{
+			blockers.Sort((a, b) => a.distance.CompareTo(b.distance));
+			foreach (RaycastHit blocker in blockers)
+			{
+				CharacterBase character = blocker.collider.GetComponent<CharacterBase>();
+				if (character == null) continue;
+				if (character.BallHandlingSuccess())
+				{
+					target = character;
+					break;
+				}
+			}
+		}
+
+		// Kick the ball to Target
+		gameBall.Kick(new GameBall.flight(this, target, 1.5f, 20));
+		gameBall.SetOwner(target);
+		target.lockMove();
+		Debug.Log(target.name + ":MoveLocked because of pass");
+
+		ClearPassTarget();
+		LoseBall();
+		animator.SetTrigger("Shoot");
+	}
+
+    private void LongPass()
+    {
+		//--Pass to Target--
+		CharacterBase target = LongPassTarget();
+
+        if (target == null)
+        {
+            Debug.Log(name + "ロングパスの対象がいない");
+            return;
+        }
+		if (MatchManager.Instance.IsBallinFlight) return;
+
+		// Kick the ball to Target
+		gameBall.Kick(new GameBall.flight(this, target, 10.0f, 20));
+		gameBall.SetOwner(target);
+		target.lockMove();
+		Debug.Log(target.name + ":MoveLocked because of pass");
+
+		ClearPassTarget();
+		LoseBall();
+		animator.SetTrigger("Shoot");
+	}
+
+	public bool CanSkill()
     {
         return SkillBar.instance.Ready(team);
     }
@@ -532,5 +812,10 @@ public class CharacterBase : BallHolder
 
     public void lockMove() { moveLocked = true; }
     public void unlockMove() { moveLocked = false; }
+
+	private void OnDrawGizmosSelected()
+	{
+      
+	}
 }
 

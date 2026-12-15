@@ -4,13 +4,13 @@ using UnityEngine.InputSystem;
 public class AimMarkerController : BallHolder
 {
     [SerializeField] Renderer aimMarkerRenderer;
-    [SerializeField] Vector2 goalSpace = new Vector2(10f,5f); //ƒS[ƒ‹‚Ì”ÍˆÍ‚¾‚ªA‰¼’u‚«‚Ì’·•ûŒ`‚µ‚©—pˆÓ‚µ‚Ä‚¢‚È‚¢‚Ì‚ÅA–Ú‘ª‚Å’l‚ğ—pˆÓ‚µ‚Ä‚¢‚é
+    [SerializeField] Vector2 goalSpace = new Vector2(10f,5f); //ï¿½Sï¿½[ï¿½ï¿½ï¿½Ì”ÍˆÍ‚ï¿½ï¿½ï¿½ï¿½Aï¿½ï¿½ï¿½uï¿½ï¿½ï¿½Ì’ï¿½ï¿½ï¿½ï¿½`ï¿½ï¿½ï¿½ï¿½ï¿½pï¿½Ó‚ï¿½ï¿½Ä‚ï¿½ï¿½È‚ï¿½ï¿½Ì‚ÅAï¿½Ú‘ï¿½ï¿½Å’lï¿½ï¿½pï¿½Ó‚ï¿½ï¿½Ä‚ï¿½ï¿½ï¿½
     [SerializeField] GameObject playerHandler;
     PlayerController playerController;
     [SerializeField] InputActionReference inputRef;
     [SerializeField] Vector2 movingSensitivity = new Vector2(5.0f, 5.0f);
     Vector3 originPosition = Vector3.zero;
-    [SerializeField] Unity.Behavior.EventChannel onGoalEvent;
+    //[SerializeField] Unity.Behavior.EventChannel onGoalEvent;
 
     // override ************************
     public override Vector3 GetHoldPosition()
@@ -22,7 +22,7 @@ public class AimMarkerController : BallHolder
     {
         playerController = playerHandler.GetComponent<PlayerController>();
         originPosition = transform.position;
-        aimMarkerRenderer.enabled = false; // AimMarker‚ğ”ñ•\¦‚É‚·‚é
+        aimMarkerRenderer.enabled = false; // AimMarkerï¿½ï¿½ï¿½\ï¿½ï¿½ï¿½É‚ï¿½ï¿½ï¿½
     }
 
     void Update()
@@ -30,32 +30,33 @@ public class AimMarkerController : BallHolder
         if (playerController == null || playerController.playerCharacter == null) { return; }
         if (playerController.playerCharacter.isShooting)
         {
-            // AimMarker ‚ğ•\¦‚·‚é
+            // AimMarker ï¿½ï¿½\ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             aimMarkerRenderer.enabled = true;
 
-            // --AimMarker‚ÌˆÚ“®ˆ—--
+            // --AimMarkerï¿½ÌˆÚ“ï¿½ï¿½ï¿½ï¿½ï¿½--
             Vector2 input = inputRef.action.ReadValue<Vector2>();
-            // “ü—Í‚É‰‚¶‚Ä AimMarker ‚ğˆÚ“®‚³‚¹‚é
-            transform.position += new Vector3(input.x * movingSensitivity.x * Time.deltaTime, input.y * movingSensitivity.y * Time.deltaTime, 0.0f);
+            // ï¿½ï¿½ï¿½Í‚É‰ï¿½ï¿½ï¿½ï¿½ï¿½ AimMarker ï¿½ï¿½ï¿½Ú“ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+            transform.position += new Vector3(input.x * movingSensitivity.x * Time.unscaledDeltaTime, input.y * movingSensitivity.y * Time.unscaledDeltaTime, 0.0f);
+            //transform.position += new Vector3(input.x * movingSensitivity.x * Time.deltaTime, input.y * movingSensitivity.y * Time.deltaTime, 0.0f);
 
-            // AimMarker ‚ÌˆÊ’u‚ğƒS[ƒ‹‚Ì”ÍˆÍ“à‚É§ŒÀ‚·‚é
+            // AimMarker ï¿½ÌˆÊ’uï¿½ï¿½ï¿½Sï¿½[ï¿½ï¿½ï¿½Ì”ÍˆÍ“ï¿½ï¿½Éï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             Vector3 nowPosition = transform.position;
             
             transform.position = new Vector3(Mathf.Clamp(nowPosition.x, originPosition.x - goalSpace.x, originPosition.x + goalSpace.x), Mathf.Clamp(nowPosition.y, originPosition.y - goalSpace.y, originPosition.y + goalSpace.y), nowPosition.z);
         }
         else
         {
-            // AimMarker ‚ğ”ñ•\¦‚É‚·‚é
+            // AimMarker ï¿½ï¿½ï¿½\ï¿½ï¿½ï¿½É‚ï¿½ï¿½ï¿½
             aimMarkerRenderer.enabled = false;
-            // AimMarker ‚ğŒ³‚ÌˆÊ’u‚É–ß‚·
+            // AimMarker ï¿½ï¿½ï¿½ï¿½ï¿½ÌˆÊ’uï¿½É–ß‚ï¿½
             transform.position = originPosition;
         }
     }
 
     protected override void OnGetBall()
     {
-        CharacterEventChannel.RaiseShootEnd();
-        onGoalEvent.SendEventMessage();
-        MatchManager.Instance.StartGoalEvent(team == CharacterTeam.Player ? CharacterTeam.Enemy : CharacterTeam.Player);
+        //CharacterEventChannel.RaiseShootEnd();
+        //onGoalEvent.SendEventMessage();
+        //MatchManager.Instance.GoalEvent(team == CharacterTeam.Player ? CharacterTeam.Enemy : CharacterTeam.Player);
     }
 }

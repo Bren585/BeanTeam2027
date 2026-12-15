@@ -42,11 +42,14 @@ public class DebugTextManager : MonoBehaviour
 
 		// テキストの設定
 		textComponent.text = "DebugText" + TextCount;
-		textComponent.fontSize = 12;
+		textComponent.fontSize = 16;
 		textComponent.color = Color.white;
 		textComponent.alignment = TextAnchor.MiddleCenter;
 		// フォントの設定 (デフォルトフォントを取得)
 		textComponent.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+		// 改行をオフ
+		textComponent.horizontalOverflow = HorizontalWrapMode.Overflow;
 
 		// アウトラインを追加、必要だったら変数で保持するように変更すること
 		Outline outline = newObj.AddComponent<Outline>();
