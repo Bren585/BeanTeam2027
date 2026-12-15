@@ -33,7 +33,7 @@ public class DebugMenu : MonoBehaviour
 			// MatchManager経由でリセットを実行
 			if (MatchManager.Instance != null)
 			{
-				MatchManager.Instance.GoalEvent(CharacterTeam.Player);
+				MatchManager.Instance.StartGoalEvent(CharacterTeam.Player);
 			}
 			else
 			{

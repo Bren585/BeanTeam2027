@@ -23,7 +23,7 @@ public class GoalCollisionEvent : MonoBehaviour
 		// 相手のタグで判定する場合
 		if (collision.gameObject.CompareTag("Ball"))
 		{
-            MatchManager.Instance.GoalEvent(team);
+            MatchManager.Instance.StartGoalEvent(team);
 		}
 	}
 }

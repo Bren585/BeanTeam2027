@@ -56,6 +56,6 @@ public class AimMarkerController : BallHolder
     {
         CharacterEventChannel.RaiseShootEnd();
         onGoalEvent.SendEventMessage();
-        MatchManager.Instance.GoalEvent(team == CharacterTeam.Player ? CharacterTeam.Enemy : CharacterTeam.Player);
+        MatchManager.Instance.StartGoalEvent(team == CharacterTeam.Player ? CharacterTeam.Enemy : CharacterTeam.Player);
     }
 }

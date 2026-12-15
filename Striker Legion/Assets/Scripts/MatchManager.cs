@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.TextCore.Text;
@@ -18,7 +19,6 @@ public class MatchManager : MonoBehaviour
 
 	// プレイヤー側のゴール
 	public Transform PlayerGoal { get; private set; }
-
 	// 敵側のゴール
 	public Transform EnemyGoal { get; private set; }
 
@@ -28,7 +28,13 @@ public class MatchManager : MonoBehaviour
 	// ゲームクロック
     float gametimer;
 
-	//　スコアボード
+    // GoalEvent()を実行させるフラグとゴールしたチームを保持する変数
+    public bool isRuningGoalEvent = false;
+	public CharacterTeam? goalTeam = null;
+
+
+
+    //　スコアボード
     private Dictionary<CharacterTeam, int> scores;
 
 	public Dictionary<CharacterTeam, int> Score => scores;
@@ -42,6 +48,9 @@ public class MatchManager : MonoBehaviour
 	public Transform BallTransform => gameBall.transform;
 
 	public Transform GetGoal(CharacterTeam team) { return (team == CharacterTeam.Player) ? PlayerGoal : EnemyGoal; }
+
+
+
 
 	private void Awake()
 	{
@@ -74,7 +83,21 @@ public class MatchManager : MonoBehaviour
 		PitchEvaluatorRegister(EnemyTeam.teamObjects);
 	}
 
-	void Initialize()
+    void Update()
+    {
+		// ボールが誰が持っているか検索する
+		// UpdateBallHolder();
+
+		//ResetForKickoff(CharacterTeam.Player);
+		if (isRuningGoalEvent)
+		{
+			StartCoroutine(GoalEvent(goalTeam.Value));
+        }
+
+    }
+
+
+    void Initialize()
 	{
 		Debug.Log("マッチマネージャーの初期化");
 		// ゴールオブジェクトを検索する
@@ -107,13 +130,7 @@ public class MatchManager : MonoBehaviour
     }
 
 
-	void Update()
-	{
-		// ボールが誰が持っているか検索する
-		// UpdateBallHolder();
-
-		//ResetForKickoff(CharacterTeam.Player);
-	}
+	
 
 	// ゲームボールのGetOwnerに変更
 	//
@@ -271,20 +288,33 @@ public class MatchManager : MonoBehaviour
 		EnemyTeam.Init();
 	}
 
-	// ゴールした際の処理
-	public void GoalEvent(CharacterTeam team)
+    // ゴールしたら呼び出す関数：外部から呼び出される
+    public void StartGoalEvent(CharacterTeam team)
+	{
+		isRuningGoalEvent = true;
+		goalTeam = team;
+    }
+
+    // ゴールした際の処理：フラグによりUpdate()から呼び出される
+    private IEnumerator GoalEvent(CharacterTeam team)
 	{
 		Debug.Log(team + "側のゴールにボールが入りました。");
 
 		scores[team] += 1;
 
-		// エネルギーを与える
-		SkillBar.instance.GainForShoot(team);
+		yield return new WaitForSeconds(2.0f);
+
+        // エネルギーを与える
+        SkillBar.instance.GainForShoot(team);
 
 		// キャラクターの座標などをリセットする
 		ResetForKickoff(team == CharacterTeam.Player ? CharacterTeam.Enemy : CharacterTeam.Player);
 		//ResetForKickoff(team);
-	}
+
+		//ResetFlags
+		isRuningGoalEvent = false;
+        goalTeam = null;
+    }
 
 	// キックオフのために状況をリセットする
 	private void ResetForKickoff(CharacterTeam team)
@@ -305,6 +335,8 @@ public class MatchManager : MonoBehaviour
 			EnemyTeam.OrderGetBall(gameBall);
 		}
 	}
+
+
 	public CharacterBase GetAllyByRole(int teamNumber, CharacterRole role)
 	{
 		return GetAllyByRole((CharacterTeam)teamNumber, role);
