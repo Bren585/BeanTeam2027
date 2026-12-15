@@ -26,11 +26,13 @@ public class BallHolder : MonoBehaviour
         //hasBall = true; 
         OnGetBall(); 
     }
-    public void LoseBall() { 
+    public void LoseBall() {
         //hasBall = false;
-    }
+        OnLoseBall();
+	}
 
     public void SetTeam(CharacterTeam team) { this.team = team; }
 
     virtual protected void OnGetBall() { }
+    virtual protected void OnLoseBall() { }
 }

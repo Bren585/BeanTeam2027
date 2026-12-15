@@ -466,6 +466,11 @@ public class CharacterBase : BallHolder
         unlockMove();
     }
 
+	protected override void OnLoseBall()
+	{
+        unlockMove();
+	}
+
     public void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.name == "TackleHitbox")
@@ -647,7 +652,10 @@ public class CharacterBase : BallHolder
             // ‰“‚¢ƒLƒƒƒ‰‚ğæ‚é‚æ‚¤‚É‚·‚é
             if (distance <= bestDistance) { continue; }
 
-            bestCandidate = character;
+            // ‰“‚·‚¬‚éê‡‚ÍœŠO‚·‚é
+			if (distance > baseInfo.maxPassDistance * 4.0f) { continue; }
+
+			bestCandidate = character;
             bestDistance = distance;
         }
 		return bestCandidate;
@@ -788,9 +796,10 @@ public class CharacterBase : BallHolder
 		if (MatchManager.Instance.IsBallinFlight) return;
 
 		// Kick the ball to Target
-		gameBall.Kick(new GameBall.flight(this, target, 10.0f, 20));
+		gameBall.Kick(new GameBall.flight(this, target, 10.0f, 30, true));
 		gameBall.SetOwner(target);
 		target.lockMove();
+        target.OrderVelocityHalf();
 		Debug.Log(target.name + ":MoveLocked because of pass");
 
 		ClearPassTarget();
@@ -810,6 +819,8 @@ public class CharacterBase : BallHolder
         Debug.Log("Used Skill");
     }
 
+    // ‘¬—Í‚ğ‹­§“I‚É”¼•ª‚É‚·‚é
+    public void OrderVelocityHalf() { _velocity *= 0.5f; }
     public void lockMove() { moveLocked = true; }
     public void unlockMove() { moveLocked = false; }
 

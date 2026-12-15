@@ -9,16 +9,16 @@ using Unity.Properties;
 public partial class MoveKeeperAction : ActionBase
 {
 	// ゴール中心から最低限前に出る距離
-	private float minForwardOffset = 10.0f;
+	private float minForwardOffset = 8.0f;
 
 	// ゴール中心から最大限前に出る距離
 	private float maxForwardOffset = 20.0f;
 
 	// この距離以下になったら最大まで前に出る
-	private float maxApproachDistance = 15f;
+	private float maxApproachDistance = 12f;
 
 	// ゴールラインから後ろに下がらないための最小距離（ゴール内に入らない制限
-	private float goalLineClampMargin = 3.0f;
+	private float goalLineClampMargin = 5.0f;
 
 	Vector3 goalPosition;
 
@@ -58,7 +58,7 @@ public partial class MoveKeeperAction : ActionBase
 		// 移動目標を更新
 		characterAIAgent.SetTargetPosition(CalculateTargetPosition(MatchManager.Instance.BallTransform.position, GameObject.transform.position));
 
-		return Status.Success;
+		return Status.Running;
     }
 
     protected override void OnEnd()

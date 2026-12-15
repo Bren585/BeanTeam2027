@@ -6,10 +6,14 @@ using UnityEngine.UIElements;
 using Action = Unity.Behavior.Action;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "DiveToShoot", story: "Diving to block a shoot", category: "Action", id: "1dccd32527537dc8b545f13deba2ae87")]
+[NodeDescription(name: "DiveToShoot", story: "Diving to block a shoot [EndTime]", category: "Action", id: "1dccd32527537dc8b545f13deba2ae87")]
 // シュートを止めるために飛び込む
 public partial class DiveToShootAction : ActionBase
 {
+	[SerializeReference] public BlackboardVariable<float> EndTime;
+
+	float timer = 0.0f;
+
 	float speedFactor = 1.0f;
 	bool isMove = false;
 	protected override Status OnStart()
@@ -39,6 +43,7 @@ public partial class DiveToShootAction : ActionBase
 		}
 		Debug.Log(GameObject.name + "飛び込み");
 
+		timer = 0.0f;
 
 		return Status.Running;
     }
@@ -51,11 +56,16 @@ public partial class DiveToShootAction : ActionBase
 
 		//Debug.Log(GameObject.name + ":飛び込み更新");
 
+		timer += Time.deltaTime;
+		if (timer > EndTime)
+			return Status.Success;
+
 		return Status.Running;
 	}
 
     protected override void OnEnd()
     {
+		timer = 0.0f;
 		characterAIAgent.SetStrafe(false);
 	}
 

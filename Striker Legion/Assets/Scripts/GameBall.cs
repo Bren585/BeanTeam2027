@@ -18,11 +18,11 @@ public class GameBall : MonoBehaviour
         public float t; // タイム
         public const float MAX_DURATION = 3f;
 
-        public flight(BallHolder from, BallHolder to, float height, float speed)
+        public flight(BallHolder from, BallHolder to, float height, float speed, bool isHalf = false)
         {
             start = from.GetHoldPosition();
             Vector3 target = to.GetHoldPosition();
-            Vector3 velocity = new Vector3(to.GetVelocity().x, 0, to.GetVelocity().z);
+            Vector3 velocity = new Vector3(to.GetVelocity().x, 0, to.GetVelocity().z) * ((isHalf) ? 0.5f : 1.0f);
             Vector3 offset = target - start;
             offset.y = 0;
 
@@ -160,6 +160,11 @@ public class GameBall : MonoBehaviour
 
     public void Catch()
     {
+        // 元の持ち主のLoseBall処理
+        if(owner != null)
+            owner.LoseBall();
+
+        // 飛んでいる状態を終了
         inFlight = false;
     }
 }
