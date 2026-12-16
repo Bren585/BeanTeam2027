@@ -92,8 +92,6 @@ public class CharacterBase : BallHolder
 
 	void Update()
     {
-        animator.Update(Time.deltaTime);
-
         UpdatePassTarget();
 
         UpdateTackle();
@@ -106,6 +104,11 @@ public class CharacterBase : BallHolder
             if (downTimer <= 0) { animator.SetTrigger("Recover"); }
             return;
         }
+        else {
+            animator.SetTrigger("Recover");
+        }
+
+        animator.Update(Time.deltaTime);
 
         UpdateMovement();
     }
@@ -341,7 +344,7 @@ public class CharacterBase : BallHolder
                 SkillBar.instance.GainForTackle(opponent.team);
 
                 // ƒ_ƒEƒ“
-                downTimer = baseInfo.maxDownTime * (1 - info.constition);
+                downTimer = baseInfo.maxDownTime * (1.1f - info.constition);
                 animator.SetTrigger("Down");
             }
         }
