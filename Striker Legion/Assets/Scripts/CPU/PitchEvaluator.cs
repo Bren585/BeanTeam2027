@@ -43,6 +43,9 @@ public class PitchEvaluator : MonoBehaviour
 
 	private Vector3 gridOrigin; // グリッドの起点（左下のワールド座標）
 	private Vector3 gridEnd;    // グリッドの終点（右上のワールド座標）
+	private Vector3 gridCenter; // グリッドの中心座標
+
+	public Vector3 GridCenter => gridCenter;
 
 	//[Header("Grid Settings")]
 	public Vector2 gridSize = new Vector2(10f, 20f);
@@ -181,6 +184,8 @@ public class PitchEvaluator : MonoBehaviour
 								 - (pitchPlaneMeshFilter.transform.forward * (totalSize.y / 2f));
 
 		gridEnd = gridOrigin + new Vector3(totalSize.x, 0f, totalSize.y);
+
+		gridCenter = (gridOrigin + gridEnd) * 0.5f;
 
 		Debug.Log($"グリッドの初期化結果: Cols={gridCols}, Rows={gridRows}, Origin={gridOrigin}");
 	}

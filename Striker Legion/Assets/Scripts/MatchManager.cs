@@ -41,7 +41,19 @@ public class MatchManager : MonoBehaviour
 
 	public Transform BallTransform => gameBall.transform;
 
+	public Vector3 BallFlightDirection => gameBall.FlightDirection;
+	public float BallDuration => gameBall.Duration;
+
+	public bool IsBallinFlight => gameBall != null && gameBall.inFlight;
+
+	// ピッチの中心座標を返す
+	public Vector3 PitchCenter => pitchEvaluator.GridCenter;
+
 	public Transform GetGoal(CharacterTeam team) { return (team == CharacterTeam.Player) ? PlayerGoal : EnemyGoal; }
+
+	// ボールがゴールのエリアに入ったかどうか
+	// 引数でどちらのチームのゴールかを取得
+	public bool IsBallEnterGoalErea(out CharacterTeam team) { team = gameBall.EnterGoalEreaTeam; return gameBall.IsEnterGoalErea; }
 
 	private void Awake()
 	{
@@ -58,10 +70,9 @@ public class MatchManager : MonoBehaviour
 
 	private void Start()
 	{
-
-		InitializeTeams();
 		// 初期化処理
 		Initialize();
+		InitializeTeams();
 
 		ResetForKickoff(CharacterTeam.Player);
 
@@ -72,6 +83,8 @@ public class MatchManager : MonoBehaviour
 
 		PitchEvaluatorRegister(PlayerTeam.teamObjects);
 		PitchEvaluatorRegister(EnemyTeam.teamObjects);
+
+		Debug.Log("マッチマネージャ初期化終了");
 	}
 
 	void Initialize()
@@ -109,70 +122,10 @@ public class MatchManager : MonoBehaviour
 
 	void Update()
 	{
-		// ボールが誰が持っているか検索する
-		// UpdateBallHolder();
-
-		//ResetForKickoff(CharacterTeam.Player);
 	}
-
-	// ゲームボールのGetOwnerに変更
-	//
-	//// ボールを持っているキャラクターを検索する
-	//void UpdateBallHolder()
-	//{
-	//	if (PlayerTeam == null || EnemyTeam == null)
-	//		return;
-
-	//	if (PlayerTeam.teamObjects == null || EnemyTeam.teamObjects == null)
-	//		return;
-
-	//	//if(currentBallHolder)
-	//	//Debug.Log("今ボールを持っているキャラのチーム番号:"+currentBallHolder.team);
-
-	//	foreach (CharacterBase c in PlayerTeam.teamObjects)
-	//	{
-	//		if (!c.hasBall)
-	//			continue;
-
-	//		if (currentBallHolder == c)
-	//			return;
-
-	//		Debug.Log("Playerチームがボールを持った");
-
-	//		currentBallHolder = c;
-	//		return;
-	//	}
-	//	foreach (CharacterBase c in EnemyTeam.teamObjects)
-	//	{
-	//		if (!c.hasBall)
-	//			continue;
-
-	//		if (currentBallHolder == c)
-	//			return;
-	//		Debug.Log("Enemyチームがボールを持った");
-	//		currentBallHolder = c;
-	//		return;
-	//	}
-	//	//Debug.Log("だれもボールを持っていない");
-	//}
 
 	void InitializeTeams()
 	{
-#if false
-		if (PlayerTeam == null)
-		{
-			Debug.Log("プレイヤーチームが未登録");
-			return;
-		}
-		if(EnemyTeam == null)
-		{
-			Debug.Log("エネミーチームが未登録");
-			return;
-		}
-		if (PlayerTeam.teamObjects == null || EnemyTeam.teamObjects == null)
-			return;
-#endif
-
 		// チームマネージャの取得
 		TeamManager[] teamManagers = FindObjectsByType<TeamManager>();
 		foreach(TeamManager team in teamManagers)
@@ -193,7 +146,7 @@ public class MatchManager : MonoBehaviour
 			// Player Team
 			if (teamHandoff.playerTeam.TryGetValue(role, out CharacterInfo playerInfo))
 			{
-				if (role == Character_Position.Keeper) { continue; }
+				//if (role == Character_Position.Keeper) { continue; }
 
 				GameObject newCharacter = Instantiate(characterPrefab);
 				newCharacter.transform.SetParent(PlayerTeam.transform);
@@ -281,6 +234,8 @@ public class MatchManager : MonoBehaviour
 		// エネルギーを与える
 		SkillBar.instance.GainForShoot(team);
 
+		gameBall.Catch();
+
 		// キャラクターの座標などをリセットする
 		ResetForKickoff(team == CharacterTeam.Player ? CharacterTeam.Enemy : CharacterTeam.Player);
 		//ResetForKickoff(team);
@@ -289,9 +244,9 @@ public class MatchManager : MonoBehaviour
 	// キックオフのために状況をリセットする
 	private void ResetForKickoff(CharacterTeam team)
 	{
+		// キャラクターの座標などをリセットする
 		PlayerTeam.ResetInit();
 		EnemyTeam.ResetInit();
-
 
 		// プレイヤー側のゴールに入った場合
 		if(team == CharacterTeam.Player)

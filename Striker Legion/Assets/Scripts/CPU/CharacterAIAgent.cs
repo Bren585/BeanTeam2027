@@ -3,6 +3,8 @@ using System.Runtime.CompilerServices;
 using TMPro;
 using Unity.AppUI.UI;
 using Unity.Behavior;
+using Unity.Behavior.GraphFramework;
+
 #if UNITY_EDITOR
 using UnityEditor.EditorTools;
 # endif
@@ -17,6 +19,7 @@ public class CharacterAIAgent : MonoBehaviour
 {
 	private PlayerController playerController;
 
+	//[SerializeField] public BehaviorGraph behaviorGraph;
     // ビヘイビアエージェント
     private BehaviorGraphAgent behaviorGraphAgent;
 
@@ -69,7 +72,6 @@ public class CharacterAIAgent : MonoBehaviour
 	public void IncrementPassCount()
 	{
 		passCount++;
-		Debug.Log(gameObject.name + "：パス回数" + passCount);
 	}
 
 	public Vector3 BasePosition(PositioningName name) => positioningBase[name];
@@ -86,13 +88,25 @@ public class CharacterAIAgent : MonoBehaviour
 
 	public CharacterTeam OpponentTeam => (Team == CharacterTeam.Player) ? CharacterTeam.Enemy : CharacterTeam.Player;
 
-	//public CharacterTeam Team => (owner.teamNo == (int)CharacterTeam.Player) ? CharacterTeam.Player : CharacterTeam.Enemy;
+	// 横移動の設定
+	public void SetStrafe(bool isStarafe) { owner.SetStrafe(isStarafe); }
 
+	private Vector3 debugPosition = Vector3.zero;
+	// キーパーの飛び込み処理
+	public void KeeperDive(Vector3 targetPosition, float speedFactor = 1.0f)
+	{
+		owner.KeeperDive(targetPosition, speedFactor); debugPosition = targetPosition;
+	}
 	// パス関数（CharacterBaseから呼び出し）
 	public void Pass() => owner.KickBall();
 
+	// ロングパス関数（CharacterBaseから呼び出し）
+	public void LongPass() => owner.KickBall(true);
+
     // シュート関数（CharacterBaseから呼び出し）
     public void Shoot() => owner.KickBall();
+
+
 	public bool IsShootable => owner.isShooting;
 
 	// パスが可能か
@@ -106,22 +120,45 @@ public class CharacterAIAgent : MonoBehaviour
 	{
 		Vector3 p = position;
 		// 引数の座標をピッチ内に収める
-		//p.x = Mathf.Clamp(p.x, pitchScore.GridOrigin.x, pitchScore.GridEnd.x);
-		//p.z = Mathf.Clamp(p.z, pitchScore.GridOrigin.z, pitchScore.GridEnd.z);
+		p.x = Mathf.Clamp(p.x, pitchScore.GridOrigin.x, pitchScore.GridEnd.x);
+		p.z = Mathf.Clamp(p.z, pitchScore.GridOrigin.z, pitchScore.GridEnd.z);
 
 		// ナビメッシュに座標を設定する
-		//navMeshAgent.SetDestination(p);
-		endTargetPosition = p;
+		navMeshAgent.SetDestination(p);
+		//endTargetPosition = p;
 	}
 
-    protected void Awake()
+	public void SetBehaviorGraphValue(string variableName, object value)
+	{
+		behaviorGraphAgent.SetVariableValue(variableName, value);
+	}
+
+	public object GetBehaviorGraphValue(string variableName)
+	{
+		if (behaviorGraphAgent.GetVariable(variableName, out BlackboardVariable v))
+			return v.ObjectValue;
+		else
+			return null;
+	}
+
+
+	protected void Awake()
     {
+	}
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+	}
+
+	void CreateComponent()
+	{
 		playerController = FindAnyObjectByType<PlayerController>();
 		if (playerController == null) throw new System.Exception("PlayerControllerが見つかりません");
 
 		// コンポーネントを取得
 		owner = GetComponent<CharacterBase>();
-        steeringController = GetComponent<SteeringController>();
+		steeringController = GetComponent<SteeringController>();
 		behaviorGraphAgent = GetComponent<BehaviorGraphAgent>();
 		navMeshAgent = GetComponent<NavMeshAgent>();
 
@@ -130,31 +167,108 @@ public class CharacterAIAgent : MonoBehaviour
 		characterSensor = gameObject.AddComponent<CharacterSensor>();
 		pitchScore = gameObject.AddComponent<CharacterPitchScore>();
 
-        navMeshAgent.updatePosition = true;
+		navMeshAgent.updatePosition = true;
 		navMeshAgent.isStopped = true;
 
 		positioningBase = new Dictionary<PositioningName, Vector3>();
 
-		//Debug.Log(name + ":" + transform.position);
-	}
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
+		//behaviorGraphAgent.Graph = behaviorGraph;
+		//behaviorGraphAgent.Init();
+		
 	}
 
     public void Initialize(Dictionary<PositioningName, Vector3> positioningBase, CharacterRole role)
     {
-        this.positioningBase = positioningBase;
+		CreateComponent();
+
         Role = role;
-		DebugText.SetDefaultText(owner.name +" " + Role);
+		this.positioningBase = positioningBase;
+#if true
+		DebugText.SetDefaultText(owner.name +"\n" + Role);
 		pitchScore.Initialize(role, Team);
+
+		//behaviorGraphAgent.enabled= false;
+		
+
+		//behaviorGraphAgent.Init();
+#endif
 	}
 
+	void DebugBlackBoard()
+	{
+		string[] itemsName =
+		{
+			"Self"                    ,
+			"TeamHavingBall"          ,
+			"HavingBall"              ,
+			"DistanceFromBall"        ,
+			"CharacterRole"           ,
+			"DistanceFromOpponentGoal",
+			"Debug Stop"              ,
+			"Is Down"                 ,
+			"Character AI Agent"      ,
+		};
+
+		Debug.Log("DebugBlackBoard");
+		bool isTrue = false;
+
+		if (behaviorGraphAgent == null)
+		{
+			DebugText.SetText("behaviorGraphAgentがない");
+
+			Debug.Log("behaviorGraphAgentがない");
+		}
+		if (behaviorGraphAgent.Graph == null)
+		{
+			DebugText.SetText("behaviorGraphAgentGraphがない");
+
+			Debug.Log("behaviorGraphAgentGraphがない");
+		}
+
+		if (behaviorGraphAgent.BlackboardReference.Blackboard == null)
+		{
+			DebugText.SetText("BlackboardReferenceがない");
+
+			Debug.Log("BlackboardReferenceがない");
+		}
+
+		if (behaviorGraphAgent.Graph.BlackboardReference.Blackboard == null)
+		{
+			DebugText.SetText("BlackboardReferenceがない");
+
+			Debug.Log("BlackboardReferenceがない");
+		}
+
+		foreach (string item in itemsName)
+		{
+			if (!behaviorGraphAgent.GetVariable(item, out BlackboardVariable v))
+				Debug.Log(item + "がない");
+			
+			else if (v == null)
+				Debug.Log(item + "がNull");
+			
+			isTrue = true;
+		}
+		if(isTrue)
+			Debug.Log("すべてそろっている");
+
+	}
+
+	//bool debug = false;
 	// Update is called once per frame
 	void Update()
     {
-		if (playerController.playerCharacter == owner) return;
+		if (playerController.playerCharacter == owner)
+		{
+			behaviorGraphAgent.enabled = false;
+
+			// 横移動になっている場合があるため
+			owner.SetStrafe(false);
+
+			return;
+		}
+		else if (!behaviorGraphAgent.enabled)
+			behaviorGraphAgent.enabled = true;
 
 		// 操舵レイヤーの更新処理
 		//FindAndMoveToPosition();
@@ -185,8 +299,8 @@ public class CharacterAIAgent : MonoBehaviour
         steeringController.SetParentVelocity(ParentVelocity);
 
 		// 操舵コントローラの目標座標をナビメッシュから取得
-		steeringController.TargetPosition = endTargetPosition;
-		//steeringController.TargetPosition = navMeshAgent.steeringTarget;
+		//steeringController.TargetPosition = endTargetPosition;
+		steeringController.TargetPosition = navMeshAgent.steeringTarget;
 
 		// 速力計算
 		steeringController.UpdateVelocity();
@@ -205,31 +319,22 @@ public class CharacterAIAgent : MonoBehaviour
 		//owner.Move(navMeshAgent.desiredVelocity);
 
 		owner.Move(steeringController.Velocity);
+		//DebugText.SetText("親の速度:"+owner.velocity.magnitude.ToString()+"\nステアリング:"+steeringController.Velocity.magnitude.ToString());
 		//owner.Move(steeringController.Velocity.normalized);
 	}
 
-	void FindAndMoveToPosition()
+	void InitBlackBoard()
 	{
-        if (MatchManager.Instance.CurrentBallHolder == null)
-            return;
-        Vector3 p = MatchManager.Instance.CurrentBallHolder.transform.position;
-
-		// 2. NavMesh.SamplePositionで、その地点から最も近い「NavMesh上の歩ける場所」を探す
-		NavMeshHit hit;
-		float maxDistance = 2.0f; // 座標からNavMeshを探す許容距離
-
-		//if (NavMesh.SamplePosition(p, out hit, maxDistance, NavMesh.AllAreas))
-		//{
-		//    Debug.Log("追跡対象がある");
-		//	// 3. 見つかった有効なNavMesh上の座標を目的地に設定
-		//	//navMeshAgent.SetDestination(hit.position);
-		//
-		//    owner.Move((hit.position - transform.position).normalized * 5.0f);
-		//}
-		navMeshAgent.SetDestination(p);
-        //navMeshAgent.velocity
-
-		owner.Move((navMeshAgent.nextPosition - transform.position).normalized * 5.0f);
+		// BehaviorGraphAgentの変数を更新
+		behaviorGraphAgent.SetVariableValue("HavingBall", false);
+		behaviorGraphAgent.SetVariableValue("TeamHavingBall", false);
+		behaviorGraphAgent.SetVariableValue("DistanceFromBall", 0.0f);
+		behaviorGraphAgent.SetVariableValue("Is Down", true);
+		behaviorGraphAgent.SetVariableValue("CharacterRole", CharacterRole.Forward);
+		behaviorGraphAgent.SetVariableValue("DistanceFromOpponentGoal", 100.0f);
+		behaviorGraphAgent.SetVariableValue("Debug Stop", false);
+		behaviorGraphAgent.SetVariableValue("Self", gameObject);
+		behaviorGraphAgent.SetVariableValue("Character AI Agent", this);
 	}
 
 	// UnityBehaviorのBlackBoardを更新する
@@ -269,6 +374,14 @@ public class CharacterAIAgent : MonoBehaviour
 
 		// ロールで決定された場所を目指す
 		SetTargetPosition(positioningBase[name] + offset);
+		//steeringController.TargetPosition = positioningBase + offset;
+	}
+
+	public void StartWanderingBasePos(PositioningName name)
+	{
+		// ロールで決定された場所を目指す
+		steeringController.SetWanderOrigin(positioningBase[name]);
+		SteeringController.StartMove(SteeringMode.Wander);
 		//steeringController.TargetPosition = positioningBase + offset;
 	}
 
@@ -334,33 +447,17 @@ public class CharacterAIAgent : MonoBehaviour
 		// 3. 目的地の位置に小さな球を描画
 		if (navMeshAgent != null)
 		{
-			Gizmos.color = Color.blue;
+			Gizmos.color = Color.green;
 			Gizmos.DrawSphere(navMeshAgent.steeringTarget, 1f);
-			//Gizmos.color = Color.green;
-			//Gizmos.DrawSphere(navMeshAgent.pathEndPosition, 1f);
-
-			//foreach (Vector3 point in navMeshAgent.path.corners)
-			//{
-			//	Gizmos.color = Color.gray;
-			//	Gizmos.DrawSphere(point, 1f);
-			//}
 		}
 
-		// キャラクターの視界を描画する
-		GetAllowedDirectionRange3D(transform.forward, Mathf.PI / 4.0f, out Vector3 leftBoundary, out Vector3 rightBoundary);
-		Gizmos.color = Color.black;
-		// 描画する長さを調整
-		leftBoundary = leftBoundary.normalized * 10.0f;
-		rightBoundary = rightBoundary.normalized * 10.0f;
-
-		// 本来の座標から少し上を始点にする
-		Vector3 from = transform.position + Vector3.up;
-		// 描画処理
-		Gizmos.DrawLine(from, from + leftBoundary);
-		Gizmos.DrawLine(from, from + rightBoundary);
-
-		Gizmos.color = Color.floralWhite;
-		Gizmos.DrawSphere(endTargetPosition, 5.0f);
+		if(debugPosition != Vector3.zero)
+		{
+			Gizmos.color = Color.red;
+			Gizmos.DrawSphere(debugPosition, 0.5f);
+		}
+		//Gizmos.color = Color.floralWhite;
+		//Gizmos.DrawSphere(endTargetPosition, 5.0f);
 
 		//for(int i = 0; i < positioningBase.Count; i++)
 		//{
@@ -369,8 +466,8 @@ public class CharacterAIAgent : MonoBehaviour
 		//	Gizmos.DrawSphere(p, 5.0f);
 
 		//}
-		Gizmos.color = Color.red;
-		Gizmos.DrawSphere(BasePosition(PositioningName.Offense), 5.0f);
+		//Gizmos.color = Color.red;
+		//Gizmos.DrawSphere(BasePosition(PositioningName.Offense), 5.0f);
 
 		//Gizmos.color = Color.red;
 		//Gizmos.DrawSphere(endTargetPosition, 1f);

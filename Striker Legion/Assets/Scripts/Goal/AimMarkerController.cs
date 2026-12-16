@@ -10,7 +10,7 @@ public class AimMarkerController : BallHolder
     [SerializeField] InputActionReference inputRef;
     [SerializeField] Vector2 movingSensitivity = new Vector2(5.0f, 5.0f);
     Vector3 originPosition = Vector3.zero;
-    [SerializeField] Unity.Behavior.EventChannel onGoalEvent;
+    //[SerializeField] Unity.Behavior.EventChannel onGoalEvent;
 
     // override ************************
     public override Vector3 GetHoldPosition()
@@ -36,7 +36,8 @@ public class AimMarkerController : BallHolder
             // --AimMarker‚ÌˆÚ“®ˆ—--
             Vector2 input = inputRef.action.ReadValue<Vector2>();
             // “ü—Í‚É‰‚¶‚Ä AimMarker ‚ğˆÚ“®‚³‚¹‚é
-            transform.position += new Vector3(input.x * movingSensitivity.x * Time.deltaTime, input.y * movingSensitivity.y * Time.deltaTime, 0.0f);
+            transform.position += new Vector3(input.x * movingSensitivity.x * Time.unscaledDeltaTime, input.y * movingSensitivity.y * Time.unscaledDeltaTime, 0.0f);
+            //transform.position += new Vector3(input.x * movingSensitivity.x * Time.deltaTime, input.y * movingSensitivity.y * Time.deltaTime, 0.0f);
 
             // AimMarker ‚ÌˆÊ’u‚ğƒS[ƒ‹‚Ì”ÍˆÍ“à‚É§ŒÀ‚·‚é
             Vector3 nowPosition = transform.position;
@@ -54,8 +55,8 @@ public class AimMarkerController : BallHolder
 
     protected override void OnGetBall()
     {
-        CharacterEventChannel.RaiseShootEnd();
-        onGoalEvent.SendEventMessage();
-        MatchManager.Instance.GoalEvent(team == CharacterTeam.Player ? CharacterTeam.Enemy : CharacterTeam.Player);
+        //CharacterEventChannel.RaiseShootEnd();
+        //onGoalEvent.SendEventMessage();
+        //MatchManager.Instance.GoalEvent(team == CharacterTeam.Player ? CharacterTeam.Enemy : CharacterTeam.Player);
     }
 }
