@@ -8,7 +8,7 @@ public class CharacterBaseInfo : ScriptableObject
     public float maxTurnSpeed = 360;
     public float tackleHitboxDuration = 0.25f;
     public float tackleCooldown = 1.0f;
-    public float maxDownTime = 2.0f;
+    public float maxDownTime = 3.0f;
     public float maxPassDistance = 10.0f;
     public float gravity = 5.0f;
     public float jumpStrength = 2.0f;
