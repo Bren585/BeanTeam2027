@@ -31,7 +31,7 @@ public class CharacterInfo : ScriptableObject
     /// </summary>
     [SerializeField, Range(0f, 1f)] public float power = 0.5f;
 
-    [Header("魑･邉ｻ")]
+    [Header("鳥系")]
     /// <summary>
     ///                                             飛べるかどうか
     /// </summary>
@@ -46,4 +46,10 @@ public class CharacterInfo : ScriptableObject
     ///                                             飛ぶときの小回り力、横移動スピード、アクセル
     /// </summary>
     [SerializeField, Range(0f, 1f)] public float airMobility = 0.1f;
+
+
+    [Header("モデルデータ")]
+    [SerializeField] SkinnedMeshRenderer model;
+
+
 }

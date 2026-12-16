@@ -116,8 +116,6 @@ public class CharacterBase : BallHolder
 
 	void Update()
     {
-        animator.Update(Time.deltaTime);
-
         UpdatePassTarget();
 
         UpdateTackle();
@@ -136,6 +134,11 @@ public class CharacterBase : BallHolder
             }
             return;
         }
+        else {
+            animator.SetTrigger("Recover");
+        }
+
+        animator.Update(Time.deltaTime);
 
         UpdateMovement();
 
@@ -488,13 +491,10 @@ public class CharacterBase : BallHolder
                 SkillBar.instance.GainForTackle(opponent.team);
 
                 // ダウン
-                downTimer = baseInfo.maxDownTime * (1 - info.constition);
+                downTimer = baseInfo.maxDownTime * (1.1f - info.constition);
+                animator.SetTrigger("Down");
+            }
 
-                if(downTimer > 0.0f)
-                    animator.SetTrigger("Down");
-
-                //Debug.Log(name + ":タックルされてボールを奪われました。ダウン時間:" + downTimer + "マックスダウン時間:" + baseInfo.maxDownTime + "復帰力:" + info.constition);
-			}
         }
         //HACK: if文が長すぎる
         //else if (other.gameObject.tag == "Goal" && other.transform.Find("ShootCamOrigin").Find("AimMarker").GetComponent<AimMarkerController>().team != this.team && hasBall == true)
