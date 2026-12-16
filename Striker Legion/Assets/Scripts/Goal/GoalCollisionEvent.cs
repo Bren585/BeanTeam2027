@@ -74,7 +74,8 @@ public class GoalCollisionEvent : MonoBehaviour
 		onGoalEvent.SendEventMessage();
 
 		// MatchManager側の処理
-		MatchManager.Instance.GoalEvent(team == CharacterTeam.Player ? CharacterTeam.Enemy : CharacterTeam.Player);
+		MatchManager.Instance.StartGoalEvent(team == CharacterTeam.Player ? CharacterTeam.Enemy : CharacterTeam.Player);
+		//MatchManager.Instance.GoalEvent(team == CharacterTeam.Player ? CharacterTeam.Enemy : CharacterTeam.Player);
 
 		Debug.Log("Goal " + scoreSide);
 	}

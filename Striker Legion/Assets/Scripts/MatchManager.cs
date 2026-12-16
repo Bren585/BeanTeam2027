@@ -31,7 +31,7 @@ public class MatchManager : MonoBehaviour
     // GoalEvent()を実行させるフラグとゴールしたチームを保持する変数
     public bool isRuningGoalEvent = false;
 	public CharacterTeam? goalTeam = null;
-
+	public float goalEventWaitTime { get; private set; } = 2.0f;
 
 
     //　スコアボード
@@ -256,7 +256,8 @@ public class MatchManager : MonoBehaviour
 
 		scores[team] += 1;
 
-		yield return new WaitForSeconds(2.0f);
+		//演出等のための待機時間
+		yield return new WaitForSeconds(goalEventWaitTime);
 
         // エネルギーを与える
         SkillBar.instance.GainForShoot(team);

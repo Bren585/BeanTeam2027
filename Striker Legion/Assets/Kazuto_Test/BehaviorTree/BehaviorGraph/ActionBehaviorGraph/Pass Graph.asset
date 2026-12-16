@@ -117,7 +117,7 @@ MonoBehaviour:
   - rid: 8581380599949820849
   - rid: 8581380599949820855
   - rid: 8581380804395664187
-  m_VersionTimestamp: 639329414505232826
+  m_VersionTimestamp: 639329433098641813
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: -7092315089958292385}
   m_RuntimeGraph: {fileID: 2701208864830887192}
@@ -370,6 +370,85 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 7918459887705653781
+      type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 10516005142412664570
+          m_Value1: 3787882275703732868
+        Graph:
+          rid: 8581380599949820844
+        m_Parent:
+          rid: -2
+        m_Child:
+          rid: 7918459887705653782
+        Repeat: 0
+        AllowMultipleRepeatsPerTick: 0
+    - rid: 7918459887705653782
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 2851897913420647693
+          m_Value1: 12626483411946205991
+        Graph:
+          rid: 8581380599949820844
+        m_Parent:
+          rid: 7918459887705653781
+        m_Children:
+        - rid: 7918459887705653785
+        m_RegisteredObservers: []
+    - rid: 7918459887705653783
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 0}
+    - rid: 7918459887705653784
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1529737274150960873
+          m_Value1: 11399517342033880940
+        Name: Turn Time
+        m_Value: 0
+    - rid: 7918459887705653785
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 6852346516899778635
+          m_Value1: 15505752084923617888
+        Graph:
+          rid: 8581380599949820844
+        m_Parent:
+          rid: 7918459887705653782
+        m_Children:
+        - rid: 7918459887705653786
+        - rid: 7918459887705653787
+        m_RegisteredObservers: []
+    - rid: 7918459887705653786
+      type: {class: TurnToNearAllyAction, ns: , asm: Assembly-CSharp}
+      data:
+        ID:
+          m_Value0: 6852346516899778635
+          m_Value1: 15505752084923617888
+        Graph:
+          rid: 8581380599949820844
+        m_Parent:
+          rid: 7918459887705653785
+        Seconds:
+          rid: 7918459887705653784
+    - rid: 7918459887705653787
+      type: {class: PassAction, ns: , asm: Assembly-CSharp}
+      data:
+        ID:
+          m_Value0: 9425601079038410062
+          m_Value1: 3250890174252889607
+        Graph:
+          rid: 8581380599949820844
+        m_Parent:
+          rid: 7918459887705653785
     - rid: 8581380599949820844
       type: {class: BehaviorGraphModule, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -381,8 +460,8 @@ MonoBehaviour:
           rid: 8581380599949820845
         BlackboardGroupReferences: []
         Root:
-          rid: 8581380804458053851
-        m_VersionTimestamp: 639329414505232826
+          rid: 7918459887705653781
+        m_VersionTimestamp: 639329433098641813
     - rid: 8581380599949820845
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -393,84 +472,5 @@ MonoBehaviour:
       type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         m_Variables:
-        - rid: 8581380804458053853
-        - rid: 8581380804458053854
-    - rid: 8581380804458053851
-      type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 10516005142412664570
-          m_Value1: 3787882275703732868
-        Graph:
-          rid: 8581380599949820844
-        m_Parent:
-          rid: -2
-        m_Child:
-          rid: 8581380804458053852
-        Repeat: 0
-        AllowMultipleRepeatsPerTick: 0
-    - rid: 8581380804458053852
-      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 2851897913420647693
-          m_Value1: 12626483411946205991
-        Graph:
-          rid: 8581380599949820844
-        m_Parent:
-          rid: 8581380804458053851
-        m_Children:
-        - rid: 8581380804458053855
-        m_RegisteredObservers: []
-    - rid: 8581380804458053853
-      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 1
-          m_Value1: 0
-        Name: Self
-        m_Value: {fileID: 0}
-    - rid: 8581380804458053854
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 1529737274150960873
-          m_Value1: 11399517342033880940
-        Name: Turn Time
-        m_Value: 0
-    - rid: 8581380804458053855
-      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 6852346516899778635
-          m_Value1: 15505752084923617888
-        Graph:
-          rid: 8581380599949820844
-        m_Parent:
-          rid: 8581380804458053852
-        m_Children:
-        - rid: 8581380804458053856
-        - rid: 8581380804458053857
-        m_RegisteredObservers: []
-    - rid: 8581380804458053856
-      type: {class: TurnToNearAllyAction, ns: , asm: Assembly-CSharp}
-      data:
-        ID:
-          m_Value0: 6852346516899778635
-          m_Value1: 15505752084923617888
-        Graph:
-          rid: 8581380599949820844
-        m_Parent:
-          rid: 8581380804458053855
-        Seconds:
-          rid: 8581380804458053854
-    - rid: 8581380804458053857
-      type: {class: PassAction, ns: , asm: Assembly-CSharp}
-      data:
-        ID:
-          m_Value0: 9425601079038410062
-          m_Value1: 3250890174252889607
-        Graph:
-          rid: 8581380599949820844
-        m_Parent:
-          rid: 8581380804458053855
+        - rid: 7918459887705653783
+        - rid: 7918459887705653784

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Long Pass Graph Blackboard
   m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
   AssetID:
-    m_Value0: 0
-    m_Value1: 0
+    m_Value0: 7271565065955267291
+    m_Value1: 11212738446185621481
   m_Variables:
   - rid: 7881447004111634505
   - rid: 7881447004111634538
@@ -116,7 +116,7 @@ MonoBehaviour:
   - rid: 7881447004111634507
   - rid: 7881447004111634516
   - rid: 7881447004111634521
-  m_VersionTimestamp: 639328607317926348
+  m_VersionTimestamp: 639329433089181607
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: -647179296001818318}
   m_RuntimeGraph: {fileID: 6534450826986837025}
@@ -334,8 +334,8 @@ MonoBehaviour:
           rid: 7881447004111634510
         BlackboardGroupReferences: []
         Root:
-          rid: 7881447004111634553
-        m_VersionTimestamp: 639328607317926348
+          rid: 7918459887705653321
+        m_VersionTimestamp: 639329433089181607
     - rid: 7881447004111634510
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -346,9 +346,9 @@ MonoBehaviour:
       type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         m_Variables:
-        - rid: 7881447004111634555
-        - rid: 7881447004111634556
-    - rid: 7881447004111634553
+        - rid: 7918459887705653323
+        - rid: 7918459887705653324
+    - rid: 7918459887705653321
       type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -359,10 +359,10 @@ MonoBehaviour:
         m_Parent:
           rid: -2
         m_Child:
-          rid: 7881447004111634554
+          rid: 7918459887705653322
         Repeat: 1
         AllowMultipleRepeatsPerTick: 0
-    - rid: 7881447004111634554
+    - rid: 7918459887705653322
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -371,12 +371,12 @@ MonoBehaviour:
         Graph:
           rid: 7881447004111634509
         m_Parent:
-          rid: 7881447004111634553
+          rid: 7918459887705653321
         m_Children:
-        - rid: 7881447004111634557
-        - rid: 7881447004111634558
+        - rid: 7918459887705653325
+        - rid: 7918459887705653326
         m_RegisteredObservers: []
-    - rid: 7881447004111634555
+    - rid: 7918459887705653323
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -384,7 +384,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 0}
-    - rid: 7881447004111634556
+    - rid: 7918459887705653324
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -392,7 +392,7 @@ MonoBehaviour:
           m_Value1: 15439576228756985576
         Name: Turn Time
         m_Value: 0
-    - rid: 7881447004111634557
+    - rid: 7918459887705653325
       type: {class: TurnToFarAllyAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -401,10 +401,10 @@ MonoBehaviour:
         Graph:
           rid: 7881447004111634509
         m_Parent:
-          rid: 7881447004111634554
+          rid: 7918459887705653322
         Seconds:
-          rid: 7881447004111634556
-    - rid: 7881447004111634558
+          rid: 7918459887705653324
+    - rid: 7918459887705653326
       type: {class: LongPassAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -413,4 +413,4 @@ MonoBehaviour:
         Graph:
           rid: 7881447004111634509
         m_Parent:
-          rid: 7881447004111634554
+          rid: 7918459887705653322
